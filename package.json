@@ -57,7 +57,7 @@
     "expo-file-system": "latest",
     "expo-gl": "latest",
     "input-otp": "1.4.1",
-    "knop": "github:Dandycolor/Knop#e99dd6d29830e55933cd00e93134649e2a8bc8b4",
+    "knop": "github:Dandycolor/Knop#478b2638ee6e3c3ed34ce89d597ab993f1615a24",
     "lucide-react": "^0.454.0",
     "n8ao": "2.0.1",
     "next": "16.0.10",

@@ -12,14 +12,19 @@ import themeFile from "@/theme/polya.json"
 
 const BASE: KnopTheme = parseTheme(themeFile)!.theme
 const ThemeCtx = createContext<KnopTheme>(BASE)
+const GroundCtx = createContext<{ ground?: string; setGround: (c: string) => void }>({ setGround: () => {} })
 
 /** The current Knop panel theme (live while the studio is open). */
 export const usePolyaTheme = () => useContext(ThemeCtx)
+/** Background colour of the stage — panels use it for Follow background and contrast. */
+export const usePolyaGround = () => useContext(GroundCtx).ground
+/** The page reports its background colour here. */
+export const useSetPolyaGround = () => useContext(GroundCtx).setGround
 
 /** Wrap Knop (kn-*) panels with this. Vars go on a wrapper div; layout is untouched. */
 export function KnScope({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   return (
-    <KnopScope theme={usePolyaTheme()} className={className} style={style}>
+    <KnopScope theme={usePolyaTheme()} ground={usePolyaGround()} className={className} style={style}>
       {children}
     </KnopScope>
   )
@@ -28,12 +33,14 @@ export function KnScope({ children, className, style }: { children: ReactNode; c
 function Studio({ onTheme }: { onTheme: (t: KnopTheme) => void }) {
   const lib = useThemeLibrary({ base: BASE, baseName: "polya.json", storageKey: "polya:knop-studio" })
   useEffect(() => onTheme(lib.theme), [lib.theme, onTheme])
+  const ground = usePolyaGround()
   const local = typeof window !== "undefined" && process.env.NODE_ENV === "development"
   return (
     <ThemeStudioPanel
       lib={lib}
       position="bottom-left"
       offset={76}
+      ground={ground}
       fileLabel="polya.json"
       onSaveFile={
         local
@@ -50,13 +57,16 @@ function Studio({ onTheme }: { onTheme: (t: KnopTheme) => void }) {
 export function PolyaThemeProvider({ children }: { children: ReactNode }) {
   const [studio, setStudio] = useState(false)
   const [live, setLive] = useState<KnopTheme>(BASE)
+  const [ground, setGround] = useState<string | undefined>(undefined)
   useEffect(() => {
     setStudio(process.env.NODE_ENV === "development" || new URLSearchParams(location.search).has("studio"))
   }, [])
   return (
-    <ThemeCtx.Provider value={studio ? live : BASE}>
-      {children}
-      {studio && <Studio onTheme={setLive} />}
-    </ThemeCtx.Provider>
+    <GroundCtx.Provider value={{ ground, setGround }}>
+      <ThemeCtx.Provider value={studio ? live : BASE}>
+        {children}
+        {studio && <Studio onTheme={setLive} />}
+      </ThemeCtx.Provider>
+    </GroundCtx.Provider>
   )
 }
