@@ -3,7 +3,7 @@
 A 3D material playground in the browser. Build a shape, dress it in a material, light it like a
 product shot and export it — no install, everything runs in WebGL.
 
-**Live:** https://v0-material-tool.vercel.app — deploys from `main`; every branch gets its own preview URL on Vercel.
+**Live:** https://polyaapp.vercel.app — deploys from `main`; every branch gets its own preview URL on Vercel.
 
 ## Features
 
