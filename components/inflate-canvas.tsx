@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState, useEffect, useCallback } from 'react'
-import { Field, Switch as KSwitch } from 'knopika/kk'
+import { Field, Switch as KSwitch } from 'knop/kk'
 import type { Point2D } from '@/lib/inflate-geometry'
 import { Upload, Trash2, Undo2 } from 'lucide-react'
 

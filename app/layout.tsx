@@ -2,9 +2,9 @@ import React from "react"
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
-import 'knopika/knopika.css'
+import 'knop/knop.css'
 import './polya.css'
-import { GOOGLE_FONTS_URL } from 'knopika/theme'
+import { GOOGLE_FONTS_URL } from 'knop/theme'
 
 
 export const metadata: Metadata = {

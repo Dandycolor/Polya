@@ -152,9 +152,9 @@ importers:
       input-otp:
         specifier: 1.4.1
         version: 1.4.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
-      knopika:
-        specifier: github:Dandycolor/Knop#9b1ad96460254cf81c4119404ce6ac289639fa4c
-        version: https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c(react@19.2.0)
+      knop:
+        specifier: github:Dandycolor/Knop#b1dd61d7df28ffdd6b81570f52c0dddaf53be1de
+        version: https://codeload.github.com/Dandycolor/Knop/tar.gz/b1dd61d7df28ffdd6b81570f52c0dddaf53be1de(react@19.2.0)
       lucide-react:
         specifier: ^0.454.0
         version: 0.454.0(react@19.2.0)
@@ -3170,8 +3170,8 @@ packages:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
     engines: {node: '>=6'}
 
-  knopika@https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c:
-    resolution: {tarball: https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c}
+  knop@https://codeload.github.com/Dandycolor/Knop/tar.gz/b1dd61d7df28ffdd6b81570f52c0dddaf53be1de:
+    resolution: {tarball: https://codeload.github.com/Dandycolor/Knop/tar.gz/b1dd61d7df28ffdd6b81570f52c0dddaf53be1de}
     version: 1.0.0
     peerDependencies:
       react: '>=18'
@@ -7850,7 +7850,7 @@ snapshots:
 
   kleur@3.0.3: {}
 
-  knopika@https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c(react@19.2.0):
+  knop@https://codeload.github.com/Dandycolor/Knop/tar.gz/b1dd61d7df28ffdd6b81570f52c0dddaf53be1de(react@19.2.0):
     dependencies:
       react: 19.2.0
 
