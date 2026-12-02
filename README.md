@@ -35,7 +35,7 @@ product shot and export it — no install, everything runs in WebGL.
 PNG (transparent background) · GLB · STL · OBJ.
 
 ### UI
-Built on the **Knopika** design system: draggable windows that snap back to their dock, a theme tuner (tokens export as CSS / JSON), dot-grid backgrounds and UI sounds.
+Built on the **[Knopika](https://github.com/Dandycolor/Knop)** design system (a separate package): draggable windows that snap back to their dock, a theme tuner (tokens export as CSS / JSON), dot-grid backgrounds and UI sounds.
 
 ## Run locally
 
@@ -57,8 +57,10 @@ Next.js 16 · React 19 · three.js · @react-three/fiber / drei · postprocessin
 - `app/page.tsx` — app state and all UI panels
 - `components/pbr-viewer.tsx` — the 3D scene (geometry, materials, camera, lighting)
 - `components/` — drawers (brush, sketch), custom environment, HDRI editor, post chain
-- `components/knopika/` — Knopika UI kit (controls, draggable windows, light / orbit rigs)
-- `lib/` — materials (`*-material.ts`), meshers (`brush/`, `sketch/`, `extrude/`), custom HDRI, theme
-- `app/knopika.css` — design tokens and component styles
+- `components/light-rig.tsx`, `orbit-rig.tsx` — the sun and orbit gizmos
+- `lib/` — materials (`*-material.ts`), meshers (`brush/`, `sketch/`, `extrude/`), custom HDRI, rotation store
+- `app/polya.css` — app layout on top of `knopika/knopika.css`
+
+The UI kit comes from the `knopika` package (`github:Dandycolor/Knop`, pinned in `package.json`); to take a newer version, change the pin and run `pnpm install`.
 
 Optional: an external models library — see `MODELS_REPO_EXAMPLE.md`.

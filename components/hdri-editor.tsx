@@ -4,7 +4,7 @@
    per-light settings, background gradient and global adjustments. */
 
 import { useEffect, useRef, useState } from "react"
-import { Icon, IconButton, Field, ColorField, Segmented, Caption, PanelHead } from "@/components/knopika/kk"
+import { Icon, IconButton, Field, ColorField, Segmented, Caption, PanelHead } from "knopika/kk"
 import { customEnv, rasterEnv, useCustomEnv, ENV_PRESETS, type EnvLightShape } from "@/lib/custom-env"
 
 const PW = 256, PH = 128

@@ -57,6 +57,7 @@
     "expo-file-system": "latest",
     "expo-gl": "latest",
     "input-otp": "1.4.1",
+    "knopika": "github:Dandycolor/Knop#9b1ad96460254cf81c4119404ce6ac289639fa4c",
     "lucide-react": "^0.454.0",
     "n8ao": "2.0.1",
     "next": "16.0.10",

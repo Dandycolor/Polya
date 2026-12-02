@@ -5,7 +5,7 @@
    (0 = top, clockwise, radians). */
 
 import { useEffect, useRef, useState } from "react"
-import { Icon } from "./kk"
+import { Icon } from "knopika/kk"
 
 export function LightRig({
   angle,

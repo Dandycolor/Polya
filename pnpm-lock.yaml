@@ -152,6 +152,9 @@ importers:
       input-otp:
         specifier: 1.4.1
         version: 1.4.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      knopika:
+        specifier: github:Dandycolor/Knop#9b1ad96460254cf81c4119404ce6ac289639fa4c
+        version: https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c(react@19.2.0)
       lucide-react:
         specifier: ^0.454.0
         version: 0.454.0(react@19.2.0)
@@ -3166,6 +3169,12 @@ packages:
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
     engines: {node: '>=6'}
+
+  knopika@https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c:
+    resolution: {tarball: https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c}
+    version: 1.0.0
+    peerDependencies:
+      react: '>=18'
 
   lan-network@0.2.0:
     resolution: {integrity: sha512-EZgbsXMrGS+oK+Ta12mCjzBFse+SIewGdwrSTr5g+MSymnjpox2x05ceI20PQejJOFvOgzcXrfDk/SdY7dSCtw==}
@@ -7840,6 +7849,10 @@ snapshots:
   json5@2.2.3: {}
 
   kleur@3.0.3: {}
+
+  knopika@https://codeload.github.com/Dandycolor/Knop/tar.gz/9b1ad96460254cf81c4119404ce6ac289639fa4c(react@19.2.0):
+    dependencies:
+      react: 19.2.0
 
   lan-network@0.2.0: {}
 

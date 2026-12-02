@@ -5,9 +5,9 @@
    Front halves are solid, back halves dashed; the travelled part of each ring is highlighted. */
 
 import { useEffect, useRef, useState } from "react"
-import { Field, Icon, IconButton, PanelHead } from "./kk"
-import { rot, useRot } from "@/lib/knopika/rotation"
-import { UISound } from "@/lib/knopika/sounds"
+import { Field, Icon, IconButton, PanelHead } from "knopika/kk"
+import { rot, useRot } from "@/lib/rotation"
+import { UISound } from "knopika/sounds"
 
 const rad = (d: number) => (d * Math.PI) / 180
 

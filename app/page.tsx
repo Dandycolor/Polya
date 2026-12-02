@@ -10,12 +10,12 @@ import { ModelSearch } from "@/components/model-search"
 import { InflateCanvas } from "@/components/inflate-canvas"
 
 // Knopika design system
-import { Icon, IconButton, Range, Field, Switch, SwitchRow, ColorField, Segmented, PanelHead, Caption, Tile, IconWeightContext } from "@/components/knopika/kk"
-import { LightRig } from "@/components/knopika/light-rig"
-import { usePanelDrag } from "@/components/knopika/drag"
-import { OrbitRig, RotatePanel } from "@/components/knopika/orbit-rig"
-import { THEME_DEFAULT, GROUND_DEFAULT, GROUNDS, TUNER_ROWS, FONTS_DISPLAY, FONTS_UI, fmtRow, themeVars, exportCss, exportJson, type KnopikaTheme } from "@/lib/knopika/theme"
-import { WEIGHTS } from "@/lib/knopika/icons"
+import { Icon, IconButton, Range, Field, Switch, SwitchRow, ColorField, Segmented, PanelHead, Caption, Tile, IconWeightContext } from "knopika/kk"
+import { LightRig } from "@/components/light-rig"
+import { usePanelDrag } from "knopika/drag"
+import { OrbitRig, RotatePanel } from "@/components/orbit-rig"
+import { THEME_DEFAULT, GROUND_DEFAULT, GROUNDS, TUNER_ROWS, FONTS_DISPLAY, FONTS_UI, fmtRow, themeVars, exportCss, exportJson, type KnopikaTheme } from "knopika/theme"
+import { WEIGHTS } from "knopika/icons"
 import { BLOB_DEFAULT, type BlobSettings, type BlobBase } from "@/lib/blob"
 import { LAYERED_DEFAULT, LAYERED_PALETTES, type LayeredSettings } from "@/lib/layered-material"
 import { generateNormalMap } from "@/lib/procedural-normal"
@@ -28,7 +28,7 @@ import { sketch, useSketch } from "@/lib/sketch/store"
 import { CANDY_DEFAULT, CANDY_PRESETS, type CandySettings } from "@/lib/candy-material"
 import { TERRAZZO_DEFAULT, TERRAZZO_PRESETS, type TerrazzoSettings } from "@/lib/terrazzo-material"
 import { TORTOISE_DEFAULT, TORTOISE_PRESETS, type TortoiseSettings } from "@/lib/tortoise-material"
-import { installUISounds, setSoundEnabled, UISound } from "@/lib/knopika/sounds"
+import { installUISounds, setSoundEnabled, UISound } from "knopika/sounds"
 
 interface IconifyIcon {
   id: string // format: "prefix:name" e.g. "mdi:flower"
@@ -1612,7 +1612,7 @@ export default function MaterialTool() {
   return (
     <IconWeightContext.Provider value={theme.iconWeight}>
       <div
-        className={`wrap polya ${tv.dark ? "kk-ground-dark" : ""} kk-block ${theme.caps ? "caps" : ""}`}
+        className={`wrap polya kk-theme ${tv.dark ? "kk-ground-dark" : ""} kk-block ${theme.caps ? "caps" : ""}`}
         ref={rootRef}
         style={tv.vars as React.CSSProperties}
       >

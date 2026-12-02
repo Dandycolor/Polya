@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber"
 import { OrbitControls, Environment, PerspectiveCamera as DreiPerspectiveCamera } from "@react-three/drei"
-import { rot } from "@/lib/knopika/rotation"
+import { rot } from "@/lib/rotation"
 import { setMaterialHue, HUE_GLSL } from "@/lib/hue-shift"
 import { MATCAP_LIGHT_GLSL, matcapRotUniform, matcapGainUniform } from "@/lib/matcap-light"
 import { setTriplanar, triplanarMatcapShaders, triplanarMatcapUniforms } from "@/lib/triplanar"
