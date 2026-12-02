@@ -13,6 +13,8 @@ import { InflateCanvas } from "@/components/inflate-canvas"
 import { Icon, IconButton, Range, Field, Switch, SwitchRow, ColorField, Segmented, PanelHead, Caption, Tile, IconWeightContext } from "knop/kk"
 import { LightRig } from "@/components/light-rig"
 import { usePanelDrag } from "knop/drag"
+import { Panel, Row, Tabs, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
+import { KnScope } from "@/components/knop-theme"
 import { OrbitRig, RotatePanel } from "@/components/orbit-rig"
 import { THEME_DEFAULT, GROUND_DEFAULT, GROUNDS, TUNER_ROWS, FONTS_DISPLAY, FONTS_UI, fmtRow, themeVars, exportCss, exportJson, type KnopikaTheme } from "knop/theme"
 import { WEIGHTS } from "knop/icons"
@@ -795,6 +797,17 @@ interface MaterialSettings {
   useBaseColor?: boolean // Added for clarity
   textureScale: number
 }
+
+const LENSES = [
+  { f: 14, n: "Ultra wide" },
+  { f: 24, n: "Wide" },
+  { f: 35, n: "Street" },
+  { f: 50, n: "Normal" },
+  { f: 85, n: "Portrait" },
+  { f: 135, n: "Tele" },
+]
+/** vertical FOV of a lens on a full-frame (24mm tall) sensor */
+const lensFov = (f: number) => (2 * Math.atan(12 / f) * 180) / Math.PI
 
 export default function MaterialTool() {
   const [geometrySettings, setGeometrySettings] = useState({
@@ -2465,94 +2478,99 @@ export default function MaterialTool() {
           )}
 
           {panel === "camera" && (
-            <div {...win("camera", "kk-panel tunerbar cambar enter")} aria-label="Camera and post effects">
-              <PanelHead eyebrow={camTab === "camera" ? "Camera" : "Post effects"}>
-                <IconButton size="sm" icon="undo" label="Reset camera" onClick={() => setCam({ ...CAMERA_DEFAULT })} />
-                <IconButton size="sm" icon="close" label="Close camera" onClick={() => setPanel("material")} />
-              </PanelHead>
-              <Segmented
-                value={camTab}
-                onChange={setCamTab}
-                options={[
-                  { v: "camera", label: "Camera" },
-                  { v: "post", label: "Post" },
-                ]}
-              />
-              {camTab === "camera" ? (
-                <>
-                  <div className="kk-card">
-                    <span className="tlabel">PROJECTION</span>
-                    <Segmented
-                      value={cam.projection}
-                      onChange={(v) => setC({ projection: v })}
-                      options={[
-                        { v: "perspective", label: "Perspective", title: "Real lens: things further away get smaller" },
-                        { v: "isometric", label: "Isometric", title: "Orthographic, locked to the true isometric angle" },
-                        { v: "axonometric", label: "Axonometric", title: "Orthographic, orbit to any angle" },
-                      ]}
-                    />
-                    {cam.projection === "isometric" && (
-                      <div className="kk-row" style={{ gap: 6, marginTop: 8 }}>
-                        <button type="button" className="kk-pill kk-grow" onClick={() => setC({ isoTurn: (cam.isoTurn + 3) % 4 })}>
-                          <Icon name="undo" />
-                          Turn left
-                        </button>
-                        <button type="button" className="kk-pill kk-grow" onClick={() => setC({ isoTurn: (cam.isoTurn + 1) % 4 })}>
-                          <Icon name="undo" className="kk-flipx" />
-                          Turn right
-                        </button>
+            /* first panel on the Knop panel kit (kn-*); theme: theme/polya.json, tune it with the dev Theme studio */
+            <div {...win("camera", "tunerbar cambar enter knwin")} aria-label="Camera and post effects">
+              <KnScope>
+                <Panel
+                  headClassName="phead"
+                  title={camTab === "camera" ? "Camera" : "Post effects"}
+                  onClose={() => setPanel("material")}
+                  actions={
+                    <button type="button" className="kn-ghost-btn" aria-label="Reset camera" title="Reset camera" onClick={() => setCam({ ...CAMERA_DEFAULT })}>
+                      {KnIcons.reset}
+                    </button>
+                  }
+                >
+                  <Tabs
+                    value={camTab}
+                    onChange={setCamTab}
+                    options={[
+                      { value: "camera", label: "Camera" },
+                      { value: "post", label: "Post" },
+                    ]}
+                  />
+                  {camTab === "camera" ? (
+                    <>
+                      <SectionLabel>Projection</SectionLabel>
+                      <KnSegmented
+                        full
+                        value={cam.projection}
+                        onChange={(v) => setC({ projection: v })}
+                        aria-label="Projection"
+                        options={[
+                          { value: "perspective", label: "Persp.", title: "Perspective: real lens, things further away get smaller" },
+                          { value: "isometric", label: "Iso", title: "Isometric: orthographic, locked to the true isometric angle" },
+                          { value: "axonometric", label: "Axon.", title: "Axonometric: orthographic, orbit to any angle" },
+                        ]}
+                      />
+                      {cam.projection === "isometric" && (
+                        <ButtonGroup
+                          actions={[
+                            { label: "Turn left", onClick: () => setC({ isoTurn: (cam.isoTurn + 3) % 4 }) },
+                            { label: "Turn right", onClick: () => setC({ isoTurn: (cam.isoTurn + 1) % 4 }) },
+                          ]}
+                        />
+                      )}
+                      {cam.projection === "axonometric" && <KnCaption>Parallel lines stay parallel — orbit freely to pick the angle.</KnCaption>}
+
+                      <Divider />
+                      <div className="kn-stack" aria-disabled={cam.projection !== "perspective"} style={cam.projection !== "perspective" ? { opacity: 0.45, pointerEvents: "none" } : undefined}>
+                        <SectionLabel>Lens</SectionLabel>
+                        <Chips
+                          value={String(LENSES.find((l) => Math.abs(cam.fov - lensFov(l.f)) < 0.3)?.f ?? "")}
+                          onChange={(v) => setC({ fov: Math.round(lensFov(Number(v)) * 10) / 10 })}
+                          options={LENSES.map((l) => ({ value: String(l.f), label: `${l.f}mm` }))}
+                        />
+                        <SliderRow
+                          label="Field of view"
+                          value={cam.fov}
+                          min={8}
+                          max={110}
+                          step={0.5}
+                          format={(v) => `${Math.round(v)}°`}
+                          onChange={(v) => setC({ fov: v })}
+                        />
+                        <KnCaption>≈ {Math.round(12 / Math.tan((cam.fov * Math.PI) / 360))}mm. The camera dollies as you change the lens, so the shape keeps its size — only the perspective changes.</KnCaption>
                       </div>
-                    )}
-                    {cam.projection === "axonometric" && <p className="hint2">Parallel lines stay parallel — orbit freely to pick the angle.</p>}
-                  </div>
-                  <div className="kk-card" aria-disabled={cam.projection !== "perspective"} style={cam.projection !== "perspective" ? { opacity: 0.45, pointerEvents: "none" } : undefined}>
-                    <span className="tlabel">LENS</span>
-                    <div className="lens-grid">
-                      {[
-                    { f: 14, n: "Ultra wide" },
-                    { f: 24, n: "Wide" },
-                    { f: 35, n: "Street" },
-                    { f: 50, n: "Normal" },
-                    { f: 85, n: "Portrait" },
-                    { f: 135, n: "Tele" },
-                  ].map((l) => {
-                        const fov = (2 * Math.atan(12 / l.f) * 180) / Math.PI
-                        const on = Math.abs(cam.fov - fov) < 0.3
-                        return (
-                          <button key={l.f} type="button" className={`kk-pill lens ${on ? "is-on" : ""}`} title={l.n} onClick={() => setC({ fov: Math.round(fov * 10) / 10 })}>
-                            <b>{l.f}</b>mm
-                          </button>
-                        )
-                      })}
-                    </div>
-                    <Field icon="eye" label="Field of view" value={cam.fov} min={8} max={110} step={0.5} format={(v) => `${Math.round(v)}° · ${Math.round(12 / Math.tan((v * Math.PI) / 360))}mm`} onChange={(v) => setC({ fov: v })} />
-                    <p className="hint2">The camera dollies as you change the lens, so the shape keeps its size — only the perspective changes.</p>
-                  </div>
-                  <div className="kk-card">
-                    <SwitchRow title="Floor grid" desc="A reference grid under the shape — handy if you get lost." on={showGrid} onChange={setShowGrid} />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="kk-card">
-                    <SwitchRow title="Bloom" desc="Bright highlights bleed a soft glow." on={post.bloom} onChange={(v) => setP({ bloom: v })} />
-                    {post.bloom && (
-                      <>
-                        <Field icon="sun" label="Intensity" value={post.bloomIntensity} min={0} max={3} step={0.01} onChange={(v) => setP({ bloomIntensity: v })} />
-                        <Field icon="dial" label="Threshold" hint="How bright a pixel must be to glow" value={post.bloomThreshold} min={0} max={1} step={0.01} onChange={(v) => setP({ bloomThreshold: v })} />
-                        <Field icon="circle" label="Radius" value={post.bloomRadius} min={0} max={1} step={0.01} onChange={(v) => setP({ bloomRadius: v })} />
-                      </>
-                    )}
-                  </div>
-                  <div className="kk-card">
-                    <SwitchRow title="Chromatic aberration" desc="Colour fringes toward the edges, like a real lens." on={post.chroma} onChange={(v) => setP({ chroma: v })} />
-                    {post.chroma && <Field icon="width" label="Amount" value={post.chromaAmount} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaAmount: v })} />}
-                  </div>
-                  <div className="kk-card">
-                    <Caption title="More soon" desc="Vignette, film grain, depth of field, colour grading." />
-                  </div>
-                </>
-              )}
+
+                      <Divider />
+                      <Row label="Floor grid" hint="A reference grid under the shape — handy if you get lost.">
+                        <Toggle value={showGrid} onChange={setShowGrid} label="Floor grid" />
+                      </Row>
+                    </>
+                  ) : (
+                    <>
+                      <Row label="Bloom" hint="Bright highlights bleed a soft glow.">
+                        <Toggle value={post.bloom} onChange={(v) => setP({ bloom: v })} label="Bloom" />
+                      </Row>
+                      {post.bloom && (
+                        <>
+                          <SliderRow label="Intensity" value={post.bloomIntensity} min={0} max={3} step={0.01} onChange={(v) => setP({ bloomIntensity: v })} />
+                          <SliderRow label="Threshold" hint="How bright a pixel must be to glow" value={post.bloomThreshold} min={0} max={1} step={0.01} onChange={(v) => setP({ bloomThreshold: v })} />
+                          <SliderRow label="Radius" value={post.bloomRadius} min={0} max={1} step={0.01} onChange={(v) => setP({ bloomRadius: v })} />
+                        </>
+                      )}
+                      <Divider />
+                      <Row label="Chromatic aberration" hint="Colour fringes toward the edges, like a real lens.">
+                        <Toggle value={post.chroma} onChange={(v) => setP({ chroma: v })} label="Chromatic aberration" />
+                      </Row>
+                      {post.chroma && <SliderRow label="Amount" value={post.chromaAmount} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaAmount: v })} />}
+                      <Divider />
+                      <KnCaption>More soon: vignette, film grain, depth of field, colour grading.</KnCaption>
+                    </>
+                  )}
+                </Panel>
+              </KnScope>
             </div>
           )}
 
