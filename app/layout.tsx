@@ -3,8 +3,10 @@ import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import 'knop/knop.css'
+import 'knop/kn.css'
 import './polya.css'
 import { GOOGLE_FONTS_URL } from 'knop/theme'
+import { PolyaThemeProvider } from '@/components/knop-theme'
 
 
 export const metadata: Metadata = {
@@ -43,7 +45,7 @@ export default function RootLayout({
         <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
       </head>
       <body className={`font-sans antialiased bg-[#121212]`}>
-        {children}
+        <PolyaThemeProvider>{children}</PolyaThemeProvider>
         <Analytics />
       </body>
     </html>

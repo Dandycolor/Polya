@@ -37,6 +37,13 @@ PNG (transparent background) · GLB · STL · OBJ.
 ### UI
 Built on the **[Knopika](https://github.com/Dandycolor/Knop)** design system (a separate package): draggable windows that snap back to their dock, a theme tuner (tokens export as CSS / JSON), dot-grid backgrounds and UI sounds.
 
+### Panel theme (Knop panels kit)
+Panels being moved to the new **Knop panels** kit (`knop/kn`, first one: Camera & post) take their theme from
+**`theme/polya.json`**. In `pnpm dev` a floating **Theme studio** sits in the bottom-left corner: tune the theme on the
+real panels, then **Save to polya.json** writes the file — commit it. `Alt+K` hides / shows the studio.
+On a deployed build add `?studio` to the URL to open the studio for a look (saving to the file only works in dev;
+use Export → JSON there). Production without `?studio` always uses the committed file.
+
 ## Run locally
 
 Requires Node 20+ and pnpm (`npm i -g pnpm`).
