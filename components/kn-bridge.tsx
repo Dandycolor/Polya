@@ -9,21 +9,22 @@
 
 import type { CSSProperties, ReactNode } from "react"
 import { KnopScope, SliderRow, Toggle, Segmented, Row, Caption, themeToVars } from "knop/kn"
-import { usePolyaTheme } from "@/components/knop-theme"
+import { usePolyaTheme, usePolyaGround } from "@/components/knop-theme"
 
 type WinProps = { className?: string; style?: CSSProperties; [k: string]: unknown }
 
 /** Returns a function that turns window props into Knop-themed window props. */
 export function useKnWin() {
   const theme = usePolyaTheme()
-  const vars = { ...themeToVars(theme), "--fz": String(theme.fontSize / 13) } as CSSProperties
+  const ground = usePolyaGround()
+  const vars = { ...themeToVars(theme, { ground }), "--fz": String(theme.fontSize / 13) } as CSSProperties
   return <P extends WinProps>(p: P): P => ({ ...p, className: `${p.className ?? ""} kn-bridge`, style: { ...vars, ...(p.style ?? {}) } })
 }
 
 /** Context for kn controls without adding a layout box. */
 function Scope({ children }: { children: ReactNode }) {
   return (
-    <KnopScope theme={usePolyaTheme()} className="kn-bridge-scope">
+    <KnopScope theme={usePolyaTheme()} ground={usePolyaGround()} className="kn-bridge-scope">
       {children}
     </KnopScope>
   )

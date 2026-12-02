@@ -14,7 +14,7 @@ import { Icon, IconButton, Range, Field, Switch, SwitchRow, ColorField, Segmente
 import { LightRig } from "@/components/light-rig"
 import { usePanelDrag } from "knop/drag"
 import { Panel, Row, Tabs, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
-import { KnScope } from "@/components/knop-theme"
+import { KnScope, useSetPolyaGround } from "@/components/knop-theme"
 import { useKnWin, BField, BRange, BSwitch, BSwitchRow, BSegmented } from "@/components/kn-bridge"
 import { OrbitRig, RotatePanel } from "@/components/orbit-rig"
 import { THEME_DEFAULT, GROUND_DEFAULT, GROUNDS, TUNER_ROWS, FONTS_DISPLAY, FONTS_UI, fmtRow, themeVars, exportCss, exportJson, type KnopikaTheme } from "knop/theme"
@@ -1438,6 +1438,8 @@ export default function MaterialTool() {
   // draggable windows (desktop only); docked ones snap back next to their parent
   const drag = usePanelDrag(!isPhone)
   const knWin = useKnWin()
+  const setKnGround = useSetPolyaGround()
+  useEffect(() => setKnGround(backgroundColor), [backgroundColor, setKnGround])
   const win = (id: string, cls: string, dock = false) => {
     const b = drag.bind(id, { dock })
     return { ...b, className: `${cls} ${b.className}` }

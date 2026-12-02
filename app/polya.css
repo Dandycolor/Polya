@@ -445,7 +445,7 @@
   --pad-panel:var(--kn-pad);--pad-card:0px;--gap-block:var(--kn-gap);--gap-row:var(--kn-gap);
   --radius-sm:var(--kn-ctl-radius);--radius-md:var(--kn-radius);--radius-lg:var(--kn-radius);--radius-control:var(--kn-ctl-radius);
   --edge:0;
-  background:var(--kn-panel);background-image:none;
+  background-color:var(--kn-panel);background-image:var(--kn-panel-sheen,none);
   -webkit-backdrop-filter:blur(var(--kn-blur));backdrop-filter:blur(var(--kn-blur));
   border-radius:var(--kn-radius);
   box-shadow:inset 0 0 0 1px var(--kn-border),var(--kn-shadow);
@@ -460,7 +460,7 @@
 .polya.kk-block .kn-bridge .kk-btngroup > :is(.kk-pill,.kk-ibtn).is-on{background:var(--kn-well-hover);color:var(--kn-text);box-shadow:inset 0 0 0 1px var(--kn-ctl-border),0 1px 3px rgba(0,0,0,.25)}
 .polya.kk-block .kn-bridge .kk-pill{background:var(--kn-well);color:var(--kn-text)}
 .polya.kk-block .kn-bridge .kk-pill:hover,.polya.kk-block .kn-bridge .kk-ibtn:hover{background:var(--kn-well-hover)}
-.polya.kk-block .kn-bridge .kk-pill.is-on{background:var(--kn-accent);color:var(--kn-on-accent)}
+.polya.kk-block .kn-bridge .kk-pill.is-on{background:var(--kn-text);color:var(--kn-panel-solid)}
 .polya.kk-block .kn-bridge .kk-pill--wide{background:var(--kn-text);color:var(--kn-panel-solid)}
 .polya.kk-block .kn-bridge .phead .kk-ibtn{background:transparent;color:var(--kn-dim)}
 .polya.kk-block .kn-bridge .phead .kk-ibtn:hover{background:var(--kn-well-hover);color:var(--kn-text)}
@@ -475,6 +475,6 @@
 .polya.kk-block .kn-bridge .kk-card + .kk-card{border-top:1px solid var(--kn-border);padding-top:var(--kn-gap)}
 /* material tiles */
 .polya.kk-block .kn-bridge :is(.mat-lib,.mat-sw) .kk-tile{border-radius:calc(var(--kn-ctl-radius) + 4px);background:var(--kn-well);box-shadow:inset 0 0 0 1px var(--kn-ctl-border)}
-.polya.kk-block .kn-bridge :is(.mat-lib,.mat-sw) .kk-tile:has(.is-on){background:var(--kn-well-hover);box-shadow:inset 0 0 0 1.5px var(--kn-accent)}
+.polya.kk-block .kn-bridge :is(.mat-lib,.mat-sw) .kk-tile:has(.is-on){background:var(--kn-well-hover);box-shadow:inset 0 0 0 1.5px var(--kn-text)}
 .polya.kk-block .kn-bridge .mat-lib .kk-swatch.is-on{box-shadow:none}
 .polya .kn-bridge .matcard > .mat-lib,.polya .matcard.kn-bridge > .mat-lib{scrollbar-color:var(--kn-faint) transparent}
