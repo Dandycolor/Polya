@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react"
 import { Field, Icon, IconButton, PanelHead } from "knop/kk"
 import { rot, useRot } from "@/lib/rotation"
 import { UISound } from "knop/sounds"
+import { BField } from "@/components/kn-bridge"
 
 const rad = (d: number) => (d * Math.PI) / 180
 
@@ -196,8 +197,8 @@ export function RotatePanel({ onClose, win }: { onClose: () => void; win?: any }
         ))}
       </div>
       <div className="kk-card">
-        <Field icon="pan" label="Turn" value={Math.round(s.turn)} min={0} max={359} step={1} format={(v) => `${v}°`} onChange={(v) => rot.set({ turn: v, auto: false })} />
-        <Field icon="height" label="Tilt" value={Math.round(s.tilt)} min={-90} max={90} step={1} format={(v) => `${v}°`} onChange={(v) => rot.set({ tilt: v })} />
+        <BField icon="pan" label="Turn" value={Math.round(s.turn)} min={0} max={359} step={1} format={(v) => `${v}°`} onChange={(v) => rot.set({ turn: v, auto: false })} />
+        <BField icon="height" label="Tilt" value={Math.round(s.tilt)} min={-90} max={90} step={1} format={(v) => `${v}°`} onChange={(v) => rot.set({ tilt: v })} />
       </div>
       <div className="kk-card">
         <div className="autorow">
@@ -209,7 +210,7 @@ export function RotatePanel({ onClose, win }: { onClose: () => void; win?: any }
             Snap 15°
           </button>
         </div>
-        <Field icon="refresh" label="Speed" value={s.speed} min={5} max={120} step={5} format={(v) => `${v}°/s`} onChange={(v) => rot.set({ speed: v })} />
+        <BField icon="refresh" label="Speed" value={s.speed} min={5} max={120} step={5} format={(v) => `${v}°/s`} onChange={(v) => rot.set({ speed: v })} />
       </div>
       <p className="hint2">
         <b>Drag the rings</b> or the object itself. The horizontal ring turns, the vertical ring tilts. Arrow keys nudge the focused handle.
