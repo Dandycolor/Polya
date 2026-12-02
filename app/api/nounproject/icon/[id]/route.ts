@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     // Pattern: https://static.thenounproject.com/svg/{id}.svg
     const svgUrl = `https://static.thenounproject.com/svg/${id}.svg`
 
-    console.log("[v0] Trying SVG URL:", svgUrl)
+    console.log("[polya] Trying SVG URL:", svgUrl)
 
     const svgResponse = await fetch(svgUrl)
 
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
       // Verify it's actual SVG content
       if (svgContent.includes("<svg") || svgContent.includes("<?xml")) {
-        console.log("[v0] Successfully fetched SVG from CDN")
+        console.log("[polya] Successfully fetched SVG from CDN")
         return NextResponse.json({
           svg: svgContent,
           id: id,
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       }
     }
 
-    console.log("[v0] CDN SVG not available, status:", svgResponse.status)
+    console.log("[polya] CDN SVG not available, status:", svgResponse.status)
 
     const iconUrl = `${NOUN_PROJECT_API}/icon/${id}`
 
@@ -64,14 +64,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     if (!iconResponse.ok) {
       const errorText = await iconResponse.text()
-      console.error("[v0] Noun Project icon fetch error:", iconResponse.status, errorText)
+      console.error("[polya] Noun Project icon fetch error:", iconResponse.status, errorText)
       return NextResponse.json({ error: `API error: ${iconResponse.status}` }, { status: iconResponse.status })
     }
 
     const iconData = await iconResponse.json()
 
     // Log all available fields for debugging
-    console.log("[v0] Icon data fields:", Object.keys(iconData.icon || {}))
+    console.log("[polya] Icon data fields:", Object.keys(iconData.icon || {}))
 
     // Try various possible SVG URL fields
     const possibleSvgUrl =
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       { status: 403 },
     )
   } catch (error) {
-    console.error("[v0] Noun Project icon error:", error)
+    console.error("[polya] Noun Project icon error:", error)
     return NextResponse.json({ error: "Failed to fetch icon" }, { status: 500 })
   }
 }

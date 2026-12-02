@@ -1,30 +1,33 @@
-# Matcap rendering issue
+# pólya
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+A 3D material playground in the browser: build a shape (primitives, extruded SVG, sketch inflate,
+3D brush, imported GLB/GLTF models), dress it in PBR, matcap, gradient, layered and procedural
+materials (tortoiseshell, terrazzo, candy…), light it with HDRI presets or a custom KeyShot-style
+light studio, and export PNG / GLB / STL / OBJ. UI built on the Knopika design system.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/savasushi-6916s-projects/v0-material-tool)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/mJ4XdYNRz3K)
+**Live:** https://v0-material-tool.vercel.app (Vercel, deploys from `main`; every branch gets a preview URL)
 
-## Overview
+## Run locally
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+Requires Node 20+ and pnpm (`npm i -g pnpm`).
 
-## Deployment
+```bash
+pnpm install
+pnpm dev        # http://localhost:3000
+```
 
-Your project is live at:
+Production build: `pnpm build && pnpm start`.
 
-**[https://vercel.com/savasushi-6916s-projects/v0-material-tool](https://vercel.com/savasushi-6916s-projects/v0-material-tool)**
+## Stack
 
-## Build your app
+Next.js 16 · React 19 · three.js / @react-three/fiber / drei · postprocessing + n8ao · Tailwind 4
 
-Continue building your app on:
+## Structure
 
-**[https://v0.app/chat/mJ4XdYNRz3K](https://v0.app/chat/mJ4XdYNRz3K)**
+- `app/page.tsx` — app state and all UI panels
+- `components/pbr-viewer.tsx` — the 3D scene (geometry, materials, camera, lighting)
+- `components/knopika/` — Knopika UI kit (controls, draggable windows, light/orbit rigs)
+- `lib/` — materials (`*-material.ts`), meshers (`brush/`, `sketch/`, `extrude/`), custom HDRI, theme
+- `app/knopika.css` — design tokens and component styles
 
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+Optional: an external models library — see `MODELS_REPO_EXAMPLE.md`.

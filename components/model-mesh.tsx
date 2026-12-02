@@ -171,7 +171,7 @@ export function ModelMesh({
       })
       .catch((err) => {
         if (isMounted) {
-          console.error("[v0] Load error:", err)
+          console.error("[polya] Load error:", err)
           handleError(String(err?.message || err || "Ошибка загрузки модели"))
         }
       })
@@ -369,7 +369,7 @@ export function ModelMesh({
             newMaterial.dispose()
             newMaterial = physicalMaterial
           } else if (newMaterial instanceof THREE.MeshStandardMaterial) {
-            console.log("[v0] Original material maps:", {
+            console.log("[polya] Original material maps:", {
               map: !!newMaterial.map,
               normalMap: !!newMaterial.normalMap,
               roughnessMap: !!newMaterial.roughnessMap,
@@ -561,13 +561,13 @@ export function ModelMesh({
       setError(null)
       setLoading(false)
     } catch (err) {
-      console.error("[v0] Error processing GLTF:", err)
+      console.error("[polya] Error processing GLTF:", err)
       handleError("Error processing model")
     }
   }
   
   function handleError(message: string) {
-    console.error("[v0]", message)
+    console.error("[polya]", message)
     setError(message)
     setScene(null)
     setLoading(false)

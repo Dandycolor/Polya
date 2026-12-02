@@ -589,7 +589,7 @@ function cachedGeometry(key: string, build: () => THREE.BufferGeometry | null) {
 }
 
 function parseSVGContentRaw(svgContent: string, source: "iconify" | "upload" = "iconify"): THREE.Shape[] {
-  console.log("[v0] parseSVGContent called with source:", source)
+  console.log("[polya] parseSVGContent called with source:", source)
   try {
     // Preprocess SVG for better compatibility
     let processedSVG = svgContent
@@ -646,11 +646,11 @@ function parseSVGContentRaw(svgContent: string, source: "iconify" | "upload" = "
           }
         }
       } catch (e) {
-        console.warn("[v0] Error creating shapes from path:", e)
+        console.warn("[polya] Error creating shapes from path:", e)
       }
     }
 
-    console.log("[v0] Parsed", allShapes.length, "shapes, source:", source)
+    console.log("[polya] Parsed", allShapes.length, "shapes, source:", source)
 
     // For uploads with toShapes(true), holes are already correctly assigned by Three.js.
     // Only run processShapesWithHoles if shapes don't already have holes.
@@ -661,13 +661,13 @@ function parseSVGContentRaw(svgContent: string, source: "iconify" | "upload" = "
 
     return allShapes
   } catch (error) {
-    console.error("[v0] SVGLoader error, falling back to manual parser:", error)
+    console.error("[polya] SVGLoader error, falling back to manual parser:", error)
     return parseSVGString(svgContent)
   }
 }
 
 function fallbackParseSVG(svgContent: string): THREE.Shape[] {
-  console.log("[v0] Using fallback SVG parser")
+  console.log("[polya] Using fallback SVG parser")
   const shapes: THREE.Shape[] = []
 
   try {
@@ -717,9 +717,9 @@ function fallbackParseSVG(svgContent: string): THREE.Shape[] {
       })
     }
 
-    console.log("[v0] Fallback parser found", shapes.length, "shapes")
+    console.log("[polya] Fallback parser found", shapes.length, "shapes")
   } catch (e) {
-    console.error("[v0] Fallback parser error:", e)
+    console.error("[polya] Fallback parser error:", e)
   }
 
   return shapes
@@ -1054,7 +1054,7 @@ function parseSVGString(svgString: string): THREE.Shape[] {
     return parseSVGFromElement(svgElement)
   }
 
-  console.error("[v0] No SVG element found in document")
+  console.error("[polya] No SVG element found in document")
   return []
 }
 
@@ -1250,7 +1250,7 @@ function parseSVGFromElement(svgElement: Element): THREE.Shape[] {
   // Start recursive collection
   collectPaths(svgElement)
 
-  console.log("[v0] Parsed", allShapes.length, "shapes from SVG")
+  console.log("[polya] Parsed", allShapes.length, "shapes from SVG")
 
   if (allShapes.length > 1) {
     return processShapesWithHoles(allShapes)
@@ -1450,7 +1450,7 @@ function processShapesWithHoles(shapes: THREE.Shape[]): THREE.Shape[] {
               usedAsHole.add(inner.index)
             }
           } catch (e) {
-            console.warn("[v0] Failed to create hole:", e)
+            console.warn("[polya] Failed to create hole:", e)
           }
         }
       }
@@ -1459,7 +1459,7 @@ function processShapesWithHoles(shapes: THREE.Shape[]): THREE.Shape[] {
     resultShapes.push(newShape)
   }
 
-  console.log("[v0] Processed shapes with holes:", resultShapes.length, "shapes")
+  console.log("[polya] Processed shapes with holes:", resultShapes.length, "shapes")
   return resultShapes
 }
 
@@ -1514,7 +1514,7 @@ function createLatheGeometry(
   try {
     const shapes = parseSVGContent(svgString)
     if (shapes.length === 0) {
-      console.warn("[v0] No valid shapes found in SVG for lathe")
+      console.warn("[polya] No valid shapes found in SVG for lathe")
       return null
     }
 
@@ -1522,7 +1522,7 @@ function createLatheGeometry(
     const allPoints = resampleShape(shape, 40).getPoints(1)
 
     if (allPoints.length < 2) {
-      console.warn("[v0] Not enough points for lathe geometry")
+      console.warn("[polya] Not enough points for lathe geometry")
       return null
     }
 
@@ -1673,7 +1673,7 @@ function createLatheGeometry(
 
     return geometry
   } catch (error) {
-    console.error("[v0] Error creating lathe geometry:", error)
+    console.error("[polya] Error creating lathe geometry:", error)
     return null
   }
 }
@@ -1692,7 +1692,7 @@ function createExtrudedGeometry(
     const shapes = parseSVGContent(svgString, svgSource)
 
     if (shapes.length === 0) {
-      console.warn("[v0] No valid shapes found in SVG")
+      console.warn("[polya] No valid shapes found in SVG")
       return null
     }
 
@@ -1715,12 +1715,12 @@ function createExtrudedGeometry(
           geometries.push(geo)
         }
       } catch (e) {
-        console.warn("[v0] Failed to extrude shape, skipping:", e)
+        console.warn("[polya] Failed to extrude shape, skipping:", e)
       }
     }
 
     if (geometries.length === 0) {
-      console.warn("[v0] No geometries could be created")
+      console.warn("[polya] No geometries could be created")
       return null
     }
 
@@ -1743,7 +1743,7 @@ function createExtrudedGeometry(
     // FIX: 'box' variable was undeclared. Use the bounding box of the geometry instead.
     const box = geometry.boundingBox
     if (!box) {
-      console.error("[v0] Could not compute bounding box for geometry.")
+      console.error("[polya] Could not compute bounding box for geometry.")
       return null
     }
     const size = new THREE.Vector3()
@@ -1816,7 +1816,7 @@ function createExtrudedGeometry(
 
     return geometry
   } catch (error) {
-    console.error("[v0] Error creating extruded geometry:", error)
+    console.error("[polya] Error creating extruded geometry:", error)
     return null
   }
 }
@@ -1943,7 +1943,7 @@ function ExtrudedSVGMesh({
         const kept = cachedGeometry(built.key, () => geo)
         if (!cancelled) setExtGeo(kept)
       })
-      .catch((e) => console.warn("[v0] extrude failed", e))
+      .catch((e) => console.warn("[polya] extrude failed", e))
     return () => {
       cancelled = true
     }
@@ -2666,11 +2666,11 @@ function SceneContent({
       })
 
       if (!inflatedMesh) {
-        console.warn("[v0] GLB export: inflated-geometry mesh not found")
+        console.warn("[polya] GLB export: inflated-geometry mesh not found")
         return
       }
 
-      console.log("[v0] GLB export: found inflated-geometry mesh")
+      console.log("[polya] GLB export: found inflated-geometry mesh")
 
       // Clone the mesh geometry for export
       const clone = inflatedMesh.clone() as THREE.Mesh
@@ -2698,7 +2698,7 @@ function SceneContent({
         clone,
         (result) => {
           console.warn = originalWarn
-          console.log("[v0] GLB export successful, file size:", (result as ArrayBuffer).byteLength, "bytes")
+          console.log("[polya] GLB export successful, file size:", (result as ArrayBuffer).byteLength, "bytes")
           const blob = new Blob([result as ArrayBuffer], { type: "model/gltf-binary" })
           const url = URL.createObjectURL(blob)
           const link = document.createElement("a")
@@ -2709,7 +2709,7 @@ function SceneContent({
         },
         (error) => {
           console.warn = originalWarn
-          console.error("[v0] GLB export error:", error)
+          console.error("[polya] GLB export error:", error)
         },
         { binary: true },
       )
@@ -2731,18 +2731,18 @@ function SceneContent({
       })
 
       if (!inflatedMesh) {
-        console.warn("[v0] STL export: inflated-geometry mesh not found")
+        console.warn("[polya] STL export: inflated-geometry mesh not found")
         return
       }
 
-      console.log("[v0] STL export: found inflated-geometry mesh")
+      console.log("[polya] STL export: found inflated-geometry mesh")
 
       // Clone the mesh geometry for export
       const clone = inflatedMesh.clone()
       clone.geometry = inflatedMesh.geometry.clone()
 
       const stlData = stlExporter.parse(clone, { binary: true })
-      console.log("[v0] STL export successful, file size:", (stlData as ArrayBuffer).byteLength, "bytes")
+      console.log("[polya] STL export successful, file size:", (stlData as ArrayBuffer).byteLength, "bytes")
 
       const blob = new Blob([stlData as ArrayBuffer], { type: "application/octet-stream" })
       const url = URL.createObjectURL(blob)
@@ -2769,18 +2769,18 @@ function SceneContent({
       })
 
       if (!inflatedMesh) {
-        console.warn("[v0] OBJ export: inflated-geometry mesh not found")
+        console.warn("[polya] OBJ export: inflated-geometry mesh not found")
         return
       }
 
-      console.log("[v0] OBJ export: found inflated-geometry mesh")
+      console.log("[polya] OBJ export: found inflated-geometry mesh")
 
       // Clone the mesh geometry for export
       const clone = inflatedMesh.clone()
       clone.geometry = inflatedMesh.geometry.clone()
 
       const objData = objExporter.parse(clone)
-      console.log("[v0] OBJ export successful, file size:", objData.length, "bytes")
+      console.log("[polya] OBJ export successful, file size:", objData.length, "bytes")
 
       const blob = new Blob([objData], { type: "text/plain" })
       const url = URL.createObjectURL(blob)

@@ -57,7 +57,7 @@ your-3d-models-repo/
 
 ## 4. Настройте переменную окружения
 
-В v0.dev добавьте переменную окружения:
+В настройках проекта Vercel (Settings → Environment Variables) или в `.env.local` добавьте переменную:
 
 **Имя:** `NEXT_PUBLIC_MODELS_REPO_URL`
 **Значение:** `https://raw.githubusercontent.com/USERNAME/REPO/main`

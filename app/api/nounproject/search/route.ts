@@ -49,14 +49,14 @@ export async function GET(request: NextRequest) {
 
     if (!response.ok) {
       const errorText = await response.text()
-      console.error("[v0] Noun Project API error:", response.status, errorText)
+      console.error("[polya] Noun Project API error:", response.status, errorText)
       return NextResponse.json({ error: `API error: ${response.status}` }, { status: response.status })
     }
 
     const data = await response.json()
     return NextResponse.json(data)
   } catch (error) {
-    console.error("[v0] Noun Project fetch error:", error)
+    console.error("[polya] Noun Project fetch error:", error)
     return NextResponse.json({ error: "Failed to fetch icons" }, { status: 500 })
   }
 }

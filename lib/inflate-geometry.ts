@@ -270,7 +270,7 @@ function prepareInflate(polygonIn: Point2D[], gridResolution: number): InflateBa
   try {
     del = new Delaunator(coords)
   } catch (e) {
-    console.error('[v0] Delaunay triangulation failed:', e)
+    console.error('[polya] Delaunay triangulation failed:', e)
     return null
   }
   const raw = del.triangles

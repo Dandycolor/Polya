@@ -9,7 +9,6 @@ import { GOOGLE_FONTS_URL } from '@/lib/knopika/theme'
 export const metadata: Metadata = {
   title: 'pólya - 3D Material Tool',
   description: '3D material editor for creating stunning extruded SVG shapes with PBR and Matcap materials',
-  generator: 'v0.app',
   icons: {
     icon: [
       {

@@ -36,7 +36,7 @@ export async function GET(request: Request) {
       },
     })
   } catch (error) {
-    console.error("[v0] Download error:", error)
+    console.error("[polya] Download error:", error)
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to download model" },
       { status: 500 }

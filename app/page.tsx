@@ -149,9 +149,6 @@ const SVG_PATHS = {
     <path d="M5 35 Q25 20 50 35 Q75 50 95 35 L95 50 Q75 65 50 50 Q25 35 5 50 Z" fill="black"/>
     <path d="M5 55 Q25 40 50 55 Q75 70 95 55 L95 70 Q75 85 50 70 Q25 55 5 70 Z" fill="black"/>
   </svg>`,
-  v0: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <path d="M20 20 L50 80 L80 20 M85 70 A15 15 0 1 1 85 40 A15 15 0 1 1 85 70" fill="none" stroke="black" strokeWidth="8"/>
-  </svg>`,
 }
 
 const SHAPE_CATEGORIES = {
@@ -169,7 +166,7 @@ const SHAPE_CATEGORIES = {
   },
   complex: {
     name: "Complex",
-    shapes: ["puzzle", "shield", "badge", "v0"],
+    shapes: ["puzzle", "shield", "badge"],
   },
 }
 
@@ -202,7 +199,6 @@ const SHAPE_NAMES: Record<string, string> = {
   halfCircle: "Half Circle",
   ring: "Ring",
   waves: "Waves",
-  v0: "v0 Logo",
 }
 
 // Custom material color and texture options
@@ -1124,12 +1120,12 @@ export default function MaterialTool() {
   //       throw new Error(data.error)
   //     }
   //     if (data.icons) {
-  //       console.log("[v0] Loaded icons:", data.icons.length, "icons, first icon svg:", data.icons[0]?.icon_url)
+  //       console.log("[polya] Loaded icons:", data.icons.length, "icons, first icon svg:", data.icons[0]?.icon_url)
   //       setIcons(data.icons)
   //     }
   //   } catch (err: any) {
   //     setError(err.message || "Failed to fetch icons")
-  //     console.error("[v0] Error fetching Noun Project icons:", err)
+  //     console.error("[polya] Error fetching Noun Project icons:", err)
   //   } finally {
   //     setLoadingIcons(false)
   //   }
@@ -1137,12 +1133,12 @@ export default function MaterialTool() {
 
   // Update handleSelectNounIcon to handle Iconify icons
   // const handleSelectNounIcon = useCallback(async (icon: NounProjectIcon) => {
-  //   console.log("[v0] Selected icon:", icon.id, "has svg:", !!icon.svg, "icon_url:", icon.icon_url)
+  //   console.log("[polya] Selected icon:", icon.id, "has svg:", !!icon.svg, "icon_url:", icon.icon_url)
   //   setSelectedNounIcon(icon)
 
   //   // If SVG is included in search results, use it directly
   //   if (icon.svg) {
-  //     console.log("[v0] Using inline SVG from icon")
+  //     console.log("[polya] Using inline SVG from icon")
   //     setGeometrySettings((prev) => ({
   //       ...prev,
   //       svgPath: icon.svg!,
@@ -1159,16 +1155,16 @@ export default function MaterialTool() {
 
   //   // Otherwise fetch the full icon data
   //   try {
-  //     console.log("[v0] Fetching full icon data for id:", icon.id)
+  //     console.log("[polya] Fetching full icon data for id:", icon.id)
   //     setLoadingIcons(true) // Show loader while fetching SVG
   //     const response = await fetch(`/api/nounproject/icon/${icon.id}`)
   //     if (!response.ok) throw new Error(`Failed to fetch icon SVG: ${response.statusText}`)
   //     const data = await response.json()
-  //     console.log("[v0] Icon API response:", JSON.stringify(data).substring(0, 500))
+  //     console.log("[polya] Icon API response:", JSON.stringify(data).substring(0, 500))
 
   //     const svgContent = data.icon?.svg || data.svg
   //     if (svgContent) {
-  //       console.log("[v0] Got SVG content, length:", svgContent.length)
+  //       console.log("[polya] Got SVG content, length:", svgContent.length)
   //       setGeometrySettings((prev) => ({
   //         ...prev,
   //         svgPath: svgContent,
@@ -1181,11 +1177,11 @@ export default function MaterialTool() {
   //         displacementScale: 0,
   //       }))
   //     } else {
-  //       console.error("[v0] No SVG in response:", data)
+  //       console.error("[polya] No SVG in response:", data)
   //       setError("Could not retrieve SVG data for the selected icon.")
   //     }
   //   } catch (error) {
-  //     console.error("[v0] Failed to fetch icon SVG:", error)
+  //     console.error("[polya] Failed to fetch icon SVG:", error)
   //     setError("Failed to load SVG icon.")
   //   } finally {
   //     setLoadingIcons(false)
@@ -1193,7 +1189,7 @@ export default function MaterialTool() {
   // }, []) // Dependencies are correct here
 
   const handleSelectIcon = useCallback(async (icon: IconifyIcon) => {
-    console.log("[v0] Selected Iconify icon:", icon.id)
+    console.log("[polya] Selected Iconify icon:", icon.id)
     setSelectedIcon(icon)
     setLoadingIcons(true)
     setError(null)
@@ -1208,7 +1204,7 @@ export default function MaterialTool() {
       const svgContent = data.svg
 
       if (svgContent) {
-        console.log("[v0] Got SVG content from Iconify, length:", svgContent.length)
+        console.log("[polya] Got SVG content from Iconify, length:", svgContent.length)
         setGeometrySettings((prev) => ({
           ...prev,
           svgPath: svgContent,
@@ -1222,11 +1218,11 @@ export default function MaterialTool() {
           displacementScale: 0,
         }))
       } else {
-        console.error("[v0] No SVG in Iconify response:", data)
+        console.error("[polya] No SVG in Iconify response:", data)
         setError("Could not retrieve SVG data for the selected icon.")
       }
     } catch (err) {
-      console.error("[v0] Failed to fetch Iconify SVG:", err)
+      console.error("[polya] Failed to fetch Iconify SVG:", err)
       setError("Failed to load SVG icon.")
     } finally {
       setLoadingIcons(false)

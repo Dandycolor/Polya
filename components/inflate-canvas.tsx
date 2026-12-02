@@ -301,7 +301,7 @@ export function InflateCanvas({
         // Find path elements
         const pathElements = doc.querySelectorAll('path')
         if (pathElements.length === 0) {
-          console.warn('[v0] No path elements found in SVG')
+          console.warn('[polya] No path elements found in SVG')
           return
         }
         
@@ -319,7 +319,7 @@ export function InflateCanvas({
           onContourChange(scaled)
         }
       } catch (error) {
-        console.error('[v0] Error loading SVG:', error)
+        console.error('[polya] Error loading SVG:', error)
       }
     }
     

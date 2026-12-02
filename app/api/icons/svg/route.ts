@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     if (!response.ok) {
       // Fallback: try to find similar icon in Material Design Icons
       if (prefix !== "mdi") {
-        console.warn(`[v0] Icon ${icon} not found, trying Material Design Icons fallback`)
+        console.warn(`[polya] Icon ${icon} not found, trying Material Design Icons fallback`)
         const fallbackResponse = await fetch(`https://api.iconify.design/mdi/${iconName}.svg`)
         
         if (!fallbackResponse.ok) {
