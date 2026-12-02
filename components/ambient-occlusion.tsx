@@ -1,14 +1,15 @@
 "use client"
 
-/* Post chain: ambient occlusion (N8AO), bloom and chromatic aberration.
+/* Post chain: ambient occlusion (N8AO), bloom, chromatic aberration and pixel dither.
    While any of them is on it takes over rendering: scene (tone mapped as usual) → [N8AO] →
-   [bloom + chromatic aberration] → screen. PNG export renders through the same chain (renderFrame). */
+   [bloom + chromatic aberration] → [pixel dither] → screen. PNG export renders through the same chain (renderFrame). */
 
 import { useEffect, useMemo, useRef } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import * as THREE from "three"
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, ChromaticAberrationEffect } from "postprocessing"
 import { N8AOPostPass } from "n8ao"
+import { DitherEffect } from "@/lib/dither-effect"
 
 export interface AOSettings {
   enabled: boolean
@@ -26,8 +27,13 @@ export interface PostSettings {
   bloomRadius: number // 0…1
   chroma: boolean
   chromaAmount: number // 0…1
+  dither: boolean
+  ditherPx: number // big-pixel size, screen px 1…12
+  ditherAmount: number // Bayer pattern strength 0…1
+  ditherLevels: number // colour steps per channel for the Original palette 2…16
+  ditherPalette: number // index into DITHER_PALETTES
 }
-export const POST_DEFAULT: PostSettings = { bloom: false, bloomIntensity: 1, bloomThreshold: 0.45, bloomRadius: 0.6, chroma: false, chromaAmount: 0.3 }
+export const POST_DEFAULT: PostSettings = { bloom: false, bloomIntensity: 1, bloomThreshold: 0.45, bloomRadius: 0.6, chroma: false, chromaAmount: 0.3, dither: false, ditherPx: 4, ditherAmount: 0.55, ditherLevels: 4, ditherPalette: 0 }
 
 /** three tone-maps and sRGB-encodes only for the screen or an XR target (whose texture colour space
     is the output space) — make a buffer pose as one */
@@ -45,7 +51,7 @@ export function renderFrame(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera:
 }
 
 export function AmbientOcclusion({ settings, post = POST_DEFAULT }: { settings: AOSettings; post?: PostSettings }) {
-  if (!settings.enabled && !post.bloom && !post.chroma) return null
+  if (!settings.enabled && !post.bloom && !post.chroma && !post.dither) return null
   return <PostChain ao={settings} post={post} />
 }
 
@@ -89,15 +95,24 @@ function PostChain({ ao: aoS, post }: { ao: AOSettings; post: PostSettings }) {
       fx = new EffectPass(camera, ...effects)
       composer.addPass(fx)
     }
+    // own pass, last: it re-samples the frame on a coarse grid (mainUv), which can't share a pass
+    // with chromatic aberration's offset sampling
+    let dither: DitherEffect | null = null
+    let dfx: EffectPass | null = null
+    if (post.dither) {
+      dither = new DitherEffect()
+      dfx = new EffectPass(camera, dither)
+      composer.addPass(dfx)
+    }
     // render the scene display-ready (tone mapped + sRGB, like the normal path): three only does that
     // for the screen or an XR target, so the composer's buffers pose as one
     composer.setSize(size.width, size.height, false)
     asScreen(composer.inputBuffer)
     asScreen(composer.outputBuffer)
-    return { composer, ao, bloom, chroma, fx }
+    return { composer, ao, bloom, chroma, fx, dither, dfx }
     // rebuilt (not resized) on size / pixel-ratio / camera change and when a pass is switched
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl, scene, camera, size.width, size.height, dpr, aoS.enabled, post.bloom, post.chroma])
+  }, [gl, scene, camera, size.width, size.height, dpr, aoS.enabled, post.bloom, post.chroma, post.dither])
 
   // the composer switches the renderer's autoClear off; put it back when the chain goes away,
   // otherwise the normal render never clears and the last frame stays "frozen"
@@ -130,10 +145,13 @@ function PostChain({ ao: aoS, post }: { ao: AOSettings; post: PostSettings }) {
       chain.chroma.offset.set(a, a * 0.6)
     }
   }, [chain, post.bloomIntensity, post.bloomThreshold, post.bloomRadius, post.chromaAmount])
+  useEffect(() => {
+    chain.dither?.set(Math.round(post.ditherPx * dpr), post.ditherAmount, post.ditherLevels, post.ditherPalette)
+  }, [chain, dpr, post.ditherPx, post.ditherAmount, post.ditherLevels, post.ditherPalette])
 
   useEffect(() => {
     chainRender = () => {
-      if (chain.fx) chain.fx.fullscreenMaterial.encodeOutput = false
+      for (const p of [chain.fx, chain.dfx]) if (p) (p.fullscreenMaterial as any).encodeOutput = false
       chain.composer.render()
     }
     return () => {
@@ -162,7 +180,7 @@ function PostChain({ ao: aoS, post }: { ao: AOSettings; post: PostSettings }) {
       }
     }
     // the buffers already hold display (sRGB) values: no second encode at the end
-    if (chain.fx) chain.fx.fullscreenMaterial.encodeOutput = false
+    for (const p of [chain.fx, chain.dfx]) if (p) (p.fullscreenMaterial as any).encodeOutput = false
     chain.composer.render(delta)
   }, 1)
   return null

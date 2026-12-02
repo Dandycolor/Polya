@@ -482,3 +482,7 @@
 /* a Knop <Panel> inside a bridged window: the window paints the glass, the panel only lays out */
 .polya.kk-block .kk-panel.kn-bridge:has(> .kn-bridge-scope > .kn-panel){padding:0}
 .polya.kk-block .kn-bridge > .kn-bridge-scope > .kn-panel{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;border-radius:0}
+
+/* ===== pixel dither: palette chips with a colour strip ===== */
+.polya .dpal{display:inline-flex;align-items:center;gap:6px}
+.polya .dpal-strip{display:inline-block;width:22px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}

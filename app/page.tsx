@@ -26,6 +26,7 @@ import { brush, useBrush } from "@/lib/brush/store"
 import { HdriEditor } from "@/components/hdri-editor"
 import { CAMERA_DEFAULT, type CameraSettings } from "@/components/pbr-viewer"
 import { AO_DEFAULT, POST_DEFAULT, type AOSettings, type PostSettings } from "@/components/ambient-occlusion"
+import { DITHER_PALETTES } from "@/lib/dither-effect"
 import { MATCAP_LIGHT_DEFAULT, setMatcapLight, type MatcapLight } from "@/lib/matcap-light"
 import { sketch, useSketch } from "@/lib/sketch/store"
 import { CANDY_DEFAULT, CANDY_PRESETS, type CandySettings } from "@/lib/candy-material"
@@ -2566,6 +2567,30 @@ export default function MaterialTool() {
                         <Toggle value={post.chroma} onChange={(v) => setP({ chroma: v })} label="Chromatic aberration" />
                       </Row>
                       {post.chroma && <SliderRow label="Amount" value={post.chromaAmount} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaAmount: v })} />}
+                      <Divider />
+                      <Row label="Pixel dither" hint="Pixel-art look: big pixels, an ordered dither pattern and a limited palette.">
+                        <Toggle value={post.dither} onChange={(v) => setP({ dither: v })} label="Pixel dither" />
+                      </Row>
+                      {post.dither && (
+                        <>
+                          <Chips
+                            value={String(post.ditherPalette)}
+                            onChange={(v) => setP({ ditherPalette: Number(v) })}
+                            options={DITHER_PALETTES.map((pal, i) => ({
+                              value: String(i),
+                              label: (
+                                <span className="dpal">
+                                  <span className="dpal-strip" style={{ background: pal.c.length ? `linear-gradient(90deg, ${pal.c.map((c, j) => `#${c} ${(j / pal.c.length) * 100}% ${((j + 1) / pal.c.length) * 100}%`).join(", ")})` : "linear-gradient(90deg, #f55, #fd5, #5f8, #5cf, #a6f)" }} />
+                                  {pal.name}
+                                </span>
+                              ),
+                            }))}
+                          />
+                          <SliderRow label="Pixel size" value={post.ditherPx} min={1} max={12} step={1} format={(v) => `${v}px`} onChange={(v) => setP({ ditherPx: v })} />
+                          <SliderRow label="Dither" hint="Strength of the dot pattern between colours" value={post.ditherAmount} min={0} max={1} step={0.01} onChange={(v) => setP({ ditherAmount: v })} />
+                          {post.ditherPalette === 0 && <SliderRow label="Colour levels" hint="Steps per channel" value={post.ditherLevels} min={2} max={16} step={1} onChange={(v) => setP({ ditherLevels: v })} />}
+                        </>
+                      )}
                       <Divider />
                       <KnCaption>More soon: vignette, film grain, depth of field, colour grading.</KnCaption>
                     </>

@@ -27,7 +27,7 @@ product shot and export it — no install, everything runs in WebGL.
 ### Light, camera and post
 - HDRI presets with direction, key light, ambient fill, HDRI intensity and exposure; a draggable sun.
 - **Custom HDRI** — a KeyShot-style light studio: round lights, soft boxes and strips on an equirect map, presets, background gradient, and **"place highlight on model"** — click the model and the light moves so its reflection lands there.
-- **Ambient occlusion** with a shadow colour, **bloom** and **chromatic aberration**.
+- **Ambient occlusion** with a shadow colour, **bloom**, **chromatic aberration** and **pixel dither** (big pixels, ordered Bayer dither, retro and custom palettes).
 - **Camera** — perspective with lens presets (14–135 mm) or isometric / axonometric; floor grid.
 - **Rotate** rig with presets, snapping and auto-rotate.
 
