@@ -8,7 +8,7 @@
      with the same props, rendered with the knop/kn controls (label mode, thumb, ticks… from the theme). */
 
 import type { CSSProperties, ReactNode } from "react"
-import { KnopScope, SliderRow, Toggle, Segmented, Row, Caption, themeToVars } from "knop/kn"
+import { KnopScope, SliderRow, Toggle, Segmented, Row, Caption, ColorPicker, HUE_TRACK, themeToVars } from "knop/kn"
 import { usePolyaTheme, usePolyaGround } from "@/components/knop-theme"
 
 type WinProps = { className?: string; style?: CSSProperties; [k: string]: unknown }
@@ -44,10 +44,13 @@ type RangeLike = {
   style?: CSSProperties
 }
 
-export function BField({ label, value, min, max, step = 1, onChange, format, hint }: RangeLike) {
+/** Hue sliders (icon "hue", 0–360°) get the shared rainbow track, so every hue control in the product looks the same. */
+const isHue = (icon: string | undefined, min: number, max: number) => icon === "hue" && min === 0 && max === 360
+
+export function BField({ label, value, min, max, step = 1, onChange, format, hint, icon }: RangeLike) {
   return (
     <Scope>
-      <SliderRow label={label} hint={hint} value={value} min={min} max={max} step={step} onChange={onChange} format={format} />
+      <SliderRow label={label} hint={hint} value={value} min={min} max={max} step={step} onChange={onChange} format={format} track={isHue(icon, min, max) ? HUE_TRACK : undefined} />
     </Scope>
   )
 }
@@ -76,6 +79,17 @@ export function BSegmented<T extends string>({ value, options, onChange }: { val
   return (
     <Scope>
       <Segmented<T> full value={value} onChange={onChange} options={options.map((o) => ({ value: o.v, label: o.label, title: o.title }))} />
+    </Scope>
+  )
+}
+
+/** Drop-in for kk ColorField: label on the left, Knop colour picker (SV field, hue, HEX/RGB/HSL) on the right. */
+export function BColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <Scope>
+      <Row label={label}>
+        <ColorPicker value={value} onChange={onChange} label={label} />
+      </Row>
     </Scope>
   )
 }

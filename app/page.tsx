@@ -13,9 +13,9 @@ import { InflateCanvas } from "@/components/inflate-canvas"
 import { Icon, IconButton, Range, Field, Switch, SwitchRow, ColorField, Segmented, PanelHead, Caption, Tile, IconWeightContext } from "knop/kk"
 import { LightRig } from "@/components/light-rig"
 import { usePanelDrag } from "knop/drag"
-import { Panel, Row, Tabs, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
+import { Panel, Row, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
 import { KnScope, useSetPolyaGround } from "@/components/knop-theme"
-import { useKnWin, BField, BRange, BSwitch, BSwitchRow, BSegmented } from "@/components/kn-bridge"
+import { useKnWin, BColorField, BField, BRange, BSwitch, BSwitchRow, BSegmented } from "@/components/kn-bridge"
 import { OrbitRig, RotatePanel } from "@/components/orbit-rig"
 import { THEME_DEFAULT, GROUND_DEFAULT, GROUNDS, TUNER_ROWS, FONTS_DISPLAY, FONTS_UI, fmtRow, themeVars, exportCss, exportJson, type KnopikaTheme } from "knop/theme"
 import { WEIGHTS } from "knop/icons"
@@ -1994,7 +1994,7 @@ export default function MaterialTool() {
               {materialTypeTab === "custom" && (
                 <>
                   <div className="kk-card">
-                    <ColorField label="Base color" value={customMaterial.baseColor} onChange={(v) => setCustomMaterial((prev) => ({ ...prev, baseColor: v }))} />
+                    <BColorField label="Base color" value={customMaterial.baseColor} onChange={(v) => setCustomMaterial((prev) => ({ ...prev, baseColor: v }))} />
                   </div>
                   <div className="kk-card">
                     {(["normal", "roughness", "metalness"] as const).map((kind) => (
@@ -2018,13 +2018,13 @@ export default function MaterialTool() {
                 <>
                   <div className="kk-card">
                     <span className="tlabel">COLORS</span>
-                    <ColorField label="Primary" value={gradientSettings.color1} onChange={(v) => setGradientSettings((prev) => ({ ...prev, color1: v }))} />
-                    <ColorField label="Secondary" value={gradientSettings.color2} onChange={(v) => setGradientSettings((prev) => ({ ...prev, color2: v }))} />
+                    <BColorField label="Primary" value={gradientSettings.color1} onChange={(v) => setGradientSettings((prev) => ({ ...prev, color1: v }))} />
+                    <BColorField label="Secondary" value={gradientSettings.color2} onChange={(v) => setGradientSettings((prev) => ({ ...prev, color2: v }))} />
                     <div className="kk-switchrow">
                       <span>Use 3 colors</span>
                       <BSwitch label="Use 3 colors" on={gradientSettings.useThreeColors} onChange={(v) => setGradientSettings((prev) => ({ ...prev, useThreeColors: v }))} />
                     </div>
-                    {gradientSettings.useThreeColors && <ColorField label="Tertiary" value={gradientSettings.color3} onChange={(v) => setGradientSettings((prev) => ({ ...prev, color3: v }))} />}
+                    {gradientSettings.useThreeColors && <BColorField label="Tertiary" value={gradientSettings.color3} onChange={(v) => setGradientSettings((prev) => ({ ...prev, color3: v }))} />}
                     <div
                       className="kk-colorbar"
                       style={{
@@ -2066,9 +2066,9 @@ export default function MaterialTool() {
                     <span className="tlabel">GRADIENT</span>
                     <BField icon="hue" label="Hue" value={candy.hue} min={0} max={360} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setCd({ hue: v })} />
                     <div className="kk-colorbar" style={{ ["--c" as string]: `linear-gradient(90deg, ${candy.c1}, ${candy.c2}, ${candy.c3})`, filter: `hue-rotate(${candy.hue}deg)` }} />
-                    <ColorField label="Start" value={candy.c1} onChange={(v) => setCd({ c1: v })} />
-                    <ColorField label="Middle" value={candy.c2} onChange={(v) => setCd({ c2: v })} />
-                    <ColorField label="End" value={candy.c3} onChange={(v) => setCd({ c3: v })} />
+                    <BColorField label="Start" value={candy.c1} onChange={(v) => setCd({ c1: v })} />
+                    <BColorField label="Middle" value={candy.c2} onChange={(v) => setCd({ c2: v })} />
+                    <BColorField label="End" value={candy.c3} onChange={(v) => setCd({ c3: v })} />
                     <BField icon="orbit" label="Angle" value={candy.angle} min={-180} max={180} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setCd({ angle: v })} />
                     <BField icon="height" label="Tilt" hint="Leans the gradient toward / away from you" value={candy.tilt} min={-80} max={80} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setCd({ tilt: v })} />
                     <BField icon="drop" label="Softness" value={candy.softness} min={0} max={1} step={0.01} onChange={(v) => setCd({ softness: v })} />
@@ -2109,11 +2109,11 @@ export default function MaterialTool() {
                     <span className="tlabel">COLOUR</span>
                     <BField icon="hue" label="Hue" value={terrazzo.hue} min={0} max={360} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setTz({ hue: v })} />
                     <div className="kk-colorbar" style={{ ["--c" as string]: `linear-gradient(90deg, ${terrazzo.base} 0 30%, ${terrazzo.c1} 30% 47%, ${terrazzo.c2} 47% 64%, ${terrazzo.c3} 64% 82%, ${terrazzo.c4} 82%)`, filter: `hue-rotate(${terrazzo.hue}deg)` }} />
-                    <ColorField label="Binder" value={terrazzo.base} onChange={(v) => setTz({ base: v })} />
-                    <ColorField label="Stone 1" value={terrazzo.c1} onChange={(v) => setTz({ c1: v })} />
-                    <ColorField label="Stone 2" value={terrazzo.c2} onChange={(v) => setTz({ c2: v })} />
-                    <ColorField label="Stone 3" value={terrazzo.c3} onChange={(v) => setTz({ c3: v })} />
-                    <ColorField label="Stone 4" value={terrazzo.c4} onChange={(v) => setTz({ c4: v })} />
+                    <BColorField label="Binder" value={terrazzo.base} onChange={(v) => setTz({ base: v })} />
+                    <BColorField label="Stone 1" value={terrazzo.c1} onChange={(v) => setTz({ c1: v })} />
+                    <BColorField label="Stone 2" value={terrazzo.c2} onChange={(v) => setTz({ c2: v })} />
+                    <BColorField label="Stone 3" value={terrazzo.c3} onChange={(v) => setTz({ c3: v })} />
+                    <BColorField label="Stone 4" value={terrazzo.c4} onChange={(v) => setTz({ c4: v })} />
                   </div>
                   <div className="kk-card">
                     <div className="kk-row kk-row--between">
@@ -2159,10 +2159,10 @@ export default function MaterialTool() {
                     <span className="tlabel">COLOUR</span>
                     <BField icon="hue" label="Hue" value={tortoise.hue} min={0} max={360} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setTs({ hue: v })} />
                     <div className="kk-colorbar" style={{ ["--c" as string]: `linear-gradient(90deg, ${tortoise.c0}, ${tortoise.c1}, ${tortoise.c2}, ${tortoise.c3})`, filter: `hue-rotate(${tortoise.hue}deg)` }} />
-                    <ColorField label="Spots" value={tortoise.c0} onChange={(v) => setTs({ c0: v })} />
-                    <ColorField label="Shadow" value={tortoise.c1} onChange={(v) => setTs({ c1: v })} />
-                    <ColorField label="Amber" value={tortoise.c2} onChange={(v) => setTs({ c2: v })} />
-                    <ColorField label="Honey" value={tortoise.c3} onChange={(v) => setTs({ c3: v })} />
+                    <BColorField label="Spots" value={tortoise.c0} onChange={(v) => setTs({ c0: v })} />
+                    <BColorField label="Shadow" value={tortoise.c1} onChange={(v) => setTs({ c1: v })} />
+                    <BColorField label="Amber" value={tortoise.c2} onChange={(v) => setTs({ c2: v })} />
+                    <BColorField label="Honey" value={tortoise.c3} onChange={(v) => setTs({ c3: v })} />
                   </div>
                   <div className="kk-card">
                     <div className="kk-row kk-row--between">
@@ -2192,9 +2192,9 @@ export default function MaterialTool() {
                 <>
                   <div className="kk-card">
                     <span className="tlabel">GRADIENT LAYER</span>
-                    <ColorField label="Color A" value={layered.colorA} onChange={(v) => setLay({ colorA: v })} />
-                    <ColorField label="Color B" value={layered.colorB} onChange={(v) => setLay({ colorB: v })} />
-                    <ColorField label="Color C" value={layered.colorC} onChange={(v) => setLay({ colorC: v })} />
+                    <BColorField label="Color A" value={layered.colorA} onChange={(v) => setLay({ colorA: v })} />
+                    <BColorField label="Color B" value={layered.colorB} onChange={(v) => setLay({ colorB: v })} />
+                    <BColorField label="Color C" value={layered.colorC} onChange={(v) => setLay({ colorC: v })} />
                     <div className="kk-colorbar" style={{ ["--c" as string]: `linear-gradient(90deg, ${layered.colorA}, ${layered.colorB}, ${layered.colorC})` }} />
                     <BSegmented
                       value={layered.axis}
@@ -2275,7 +2275,7 @@ export default function MaterialTool() {
                   </div>
                   <div className="kk-card">
                     <Caption title="Rim lighting" desc="Edge glow for extra depth." />
-                    <ColorField label="Rim color" value={matcapSettings.rimColor} onChange={(v) => setMatcapSettings({ ...matcapSettings, rimColor: v })} />
+                    <BColorField label="Rim color" value={matcapSettings.rimColor} onChange={(v) => setMatcapSettings({ ...matcapSettings, rimColor: v })} />
                     <BField icon="sun" label="Intensity" value={matcapSettings.rimIntensity} min={0} max={2} step={0.05} onChange={(v) => setMatcapSettings({ ...matcapSettings, rimIntensity: v })} />
                     <BField icon="radiate" label="Power" value={matcapSettings.rimPower} min={1} max={10} step={0.5} onChange={(v) => setMatcapSettings({ ...matcapSettings, rimPower: v })} />
                   </div>
@@ -2307,15 +2307,10 @@ export default function MaterialTool() {
                       {materialSettings.useHueShift ? (
                         <div className="hue-field">
                           <BField icon="hue" label="Hue shift" value={materialSettings.hueShift} min={0} max={360} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setMat({ hueShift: v })} />
-                          <div
-                            className="kk-colorbar"
-                            style={{ ["--c" as string]: `linear-gradient(to right, hsl(${materialSettings.hueShift},70%,50%), hsl(${(materialSettings.hueShift + 30) % 360},70%,50%))` }}
-                          />
                         </div>
                       ) : (
                         <>
-                          <ColorField label="Color tint" value={materialSettings.colorTint} onChange={(v) => setMat({ colorTint: v })} />
-                          <div className="kk-colorbar" style={{ ["--c" as string]: materialSettings.colorTint }} />
+                          <BColorField label="Color tint" value={materialSettings.colorTint} onChange={(v) => setMat({ colorTint: v })} />
                         </>
                       )}
                     </div>
@@ -2332,7 +2327,7 @@ export default function MaterialTool() {
                       <div className="kk-card">
                         <Caption title="Attenuation" desc="How light is absorbed while passing through." />
                         <BField icon="radiate" label="Distance" hint="Higher = clearer" value={materialSettings.attenuationDistance} min={0.1} max={10} step={0.1} onChange={(v) => setMat({ attenuationDistance: v })} />
-                        <ColorField label="Tint color" value={materialSettings.attenuationColor} onChange={(v) => setMat({ attenuationColor: v })} />
+                        <BColorField label="Tint color" value={materialSettings.attenuationColor} onChange={(v) => setMat({ attenuationColor: v })} />
                       </div>
                       <div className="kk-card">
                         <Caption title="Clearcoat" desc="Outer glossy layer — improves rendering on complex shapes." />
@@ -2342,7 +2337,7 @@ export default function MaterialTool() {
                       <div className="kk-card">
                         <Caption title="Glass color" desc="Colour tint on the glass surface." />
                         <BField icon="palette" label="Intensity" value={materialSettings.glassColorIntensity} min={0} max={1} step={0.01} onChange={(v) => setMat({ glassColorIntensity: v })} />
-                        {materialSettings.glassColorIntensity > 0 && <ColorField label="Color" value={materialSettings.glassColor} onChange={(v) => setMat({ glassColor: v })} />}
+                        {materialSettings.glassColorIntensity > 0 && <BColorField label="Color" value={materialSettings.glassColor} onChange={(v) => setMat({ glassColor: v })} />}
                       </div>
                       <div className="kk-card">
                         <Caption title="Iridescence" desc="Thin-film rainbow, like soap bubbles or oil on water." />
@@ -2380,7 +2375,7 @@ export default function MaterialTool() {
                     <BField icon="dial" label="Intensity" value={ao.intensity} min={0} max={6} step={0.05} onChange={(v) => setA({ intensity: v })} />
                     <BField icon="circle" label="Radius" hint="How far the shadowing reaches" value={ao.radius} min={0.02} max={1.5} step={0.01} onChange={(v) => setA({ radius: v })} />
                     <BField icon="drop" label="Softness" value={ao.falloff} min={0.1} max={2} step={0.01} onChange={(v) => setA({ falloff: v })} />
-                    <ColorField label="Shadow colour" value={ao.color} onChange={(v) => setA({ color: v })} />
+                    <BColorField label="Shadow colour" value={ao.color} onChange={(v) => setA({ color: v })} />
                     <div className="kk-row" style={{ gap: 6, flexWrap: "wrap" }}>
                       {[
                         { c: "#000000", n: "Black" },
@@ -2483,8 +2478,8 @@ export default function MaterialTool() {
 
           {panel === "camera" && (
             /* first panel on the Knop panel kit (kn-*); theme: theme/polya.json, tune it with the dev Theme studio */
-            <div {...win("camera", "tunerbar cambar enter knwin")} aria-label="Camera and post effects">
-              <KnScope>
+            <div {...knWin(win("camera", "kk-panel tunerbar cambar enter knwin"))} aria-label="Camera and post effects">
+              <KnScope className="kn-bridge-scope">
                 <Panel
                   headClassName="phead"
                   title={camTab === "camera" ? "Camera" : "Post effects"}
@@ -2495,9 +2490,11 @@ export default function MaterialTool() {
                     </button>
                   }
                 >
-                  <Tabs
+                  <KnSegmented
+                    full
                     value={camTab}
                     onChange={setCamTab}
+                    aria-label="Camera or post effects"
                     options={[
                       { value: "camera", label: "Camera" },
                       { value: "post", label: "Post" },
@@ -2638,7 +2635,7 @@ export default function MaterialTool() {
                     <input type="color" value={backgroundColor} aria-label="Custom ground colour" onChange={(e) => setBackgroundColor(e.target.value)} />
                   </label>
                 </div>
-                <ColorField label="Ground" value={backgroundColor} onChange={setBackgroundColor} />
+                <BColorField label="Ground" value={backgroundColor} onChange={setBackgroundColor} />
                 <Segmented
                   value={theme.tint ? "1" : "0"}
                   onChange={(v) => setT("tint", v === "1")}
