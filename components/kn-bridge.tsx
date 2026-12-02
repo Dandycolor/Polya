@@ -8,7 +8,7 @@
      with the same props, rendered with the knop/kn controls (label mode, thumb, ticks… from the theme). */
 
 import type { CSSProperties, ReactNode } from "react"
-import { KnopScope, SliderRow, Toggle, Segmented, Row, Caption, ColorPicker, HUE_TRACK, themeToVars } from "knop/kn"
+import { KnopScope, SliderRow, Toggle, Segmented, Row, Caption, ColorPicker, HueRow, themeToVars } from "knop/kn"
 import { usePolyaTheme, usePolyaGround } from "@/components/knop-theme"
 
 type WinProps = { className?: string; style?: CSSProperties; [k: string]: unknown }
@@ -44,13 +44,17 @@ type RangeLike = {
   style?: CSSProperties
 }
 
-/** Hue sliders (icon "hue", 0–360°) get the shared rainbow track, so every hue control in the product looks the same. */
+/** Hue sliders (icon "hue", 0–360°) render as Knop HueRow, so every hue control in the product looks the same. */
 const isHue = (icon: string | undefined, min: number, max: number) => icon === "hue" && min === 0 && max === 360
 
 export function BField({ label, value, min, max, step = 1, onChange, format, hint, icon }: RangeLike) {
   return (
     <Scope>
-      <SliderRow label={label} hint={hint} value={value} min={min} max={max} step={step} onChange={onChange} format={format} track={isHue(icon, min, max) ? HUE_TRACK : undefined} />
+      {isHue(icon, min, max) ? (
+        <HueRow label={label} hint={hint} value={value} min={min} max={max} step={step} onChange={onChange} />
+      ) : (
+        <SliderRow label={label} hint={hint} value={value} min={min} max={max} step={step} onChange={onChange} format={format} />
+      )}
     </Scope>
   )
 }
