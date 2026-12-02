@@ -153,7 +153,7 @@ importers:
         specifier: 1.4.1
         version: 1.4.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       knop:
-        specifier: github:Dandycolor/Knop#b1dd61d7df28ffdd6b81570f52c0dddaf53be1de
+        specifier: github:Dandycolor/Knop#v1.0.0
         version: https://codeload.github.com/Dandycolor/Knop/tar.gz/b1dd61d7df28ffdd6b81570f52c0dddaf53be1de(react@19.2.0)
       lucide-react:
         specifier: ^0.454.0
