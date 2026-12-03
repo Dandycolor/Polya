@@ -31,6 +31,7 @@ import { MATCAP_LIGHT_DEFAULT, setMatcapLight, type MatcapLight } from "@/lib/ma
 import { sketch, useSketch } from "@/lib/sketch/store"
 import { CANDY_DEFAULT, CANDY_PRESETS, type CandySettings } from "@/lib/candy-material"
 import { TERRAZZO_DEFAULT, TERRAZZO_PRESETS, type TerrazzoSettings } from "@/lib/terrazzo-material"
+import { SCRATCH_DEFAULT, SCRATCH_PRESETS, type ScratchSettings } from "@/lib/scratched-metal-material"
 import { TORTOISE_DEFAULT, TORTOISE_PRESETS, type TortoiseSettings } from "@/lib/tortoise-material"
 import { installUISounds, setSoundEnabled, UISound } from "knop/sounds"
 
@@ -988,11 +989,15 @@ export default function MaterialTool() {
   const setTz = (u: Partial<TerrazzoSettings>) => setTerrazzo((p) => ({ ...p, ...u }))
   const [candy, setCandy] = useState<CandySettings>({ ...CANDY_DEFAULT })
   const setCd = (u: Partial<CandySettings>) => setCandy((p) => ({ ...p, ...u }))
-  const [procPick, setProcPick] = useState<"" | "tortoise" | "terrazzo" | "candy">("")
+  // Procedural scratched paint replaces the Painted Metal texture set
+  const [scratch, setScratch] = useState<ScratchSettings>({ ...SCRATCH_DEFAULT })
+  const setSm = (u: Partial<ScratchSettings>) => setScratch((p) => ({ ...p, ...u }))
+  const [procPick, setProcPick] = useState<"" | "tortoise" | "terrazzo" | "candy" | "scratch">("")
   const tsPicked = procPick === "tortoise"
   const tsOn = materialTypeTab === "pbr" && tsPicked
   const tzOn = materialTypeTab === "pbr" && procPick === "terrazzo"
   const cdOn = materialTypeTab === "pbr" && procPick === "candy"
+  const smOn = materialTypeTab === "pbr" && procPick === "scratch"
 
   // Gradient settings
   const [showGradient, setShowGradient] = useState(false)
@@ -1054,6 +1059,9 @@ export default function MaterialTool() {
   useEffect(() => {
     setCandy((prev) => (prev.enabled === cdOn ? prev : { ...prev, enabled: cdOn }))
   }, [cdOn])
+  useEffect(() => {
+    setScratch((prev) => (prev.enabled === smOn ? prev : { ...prev, enabled: smOn }))
+  }, [smOn])
 
   // Replace Noun Project API state with Iconify
   // Noun Project API state
@@ -1553,6 +1561,9 @@ export default function MaterialTool() {
     fn()
     setMatSetOpen(true)
   }
+  // CSS preview of scratched paint: paint with bright metal scratches
+  const scratchThumb = (paint: string, metal: string) =>
+    `radial-gradient(circle at 34% 30%, rgba(255,255,255,.55), transparent 32%), repeating-linear-gradient(118deg, transparent 0 9px, ${metal} 9px 10px, transparent 10px 23px), repeating-linear-gradient(64deg, transparent 0 14px, ${metal} 14px 15px, transparent 15px 31px), ${paint}`
   const matInfo = (() => {
     if (materialTypeTab === "matcap") {
       const m = MATCAP_PRESETS[selectedMatcap as keyof typeof MATCAP_PRESETS]
@@ -1578,6 +1589,14 @@ export default function MaterialTool() {
         title: `Terrazzo · ${pr?.name || "Custom"}`,
         desc: "Stone chips set in a polished binder — fully procedural, no seams.",
         thumb: terrazzoThumb(terrazzo.base, [terrazzo.c1, terrazzo.c2, terrazzo.c3, terrazzo.c4]),
+      }
+    }
+    if (smOn) {
+      const pr = SCRATCH_PRESETS.find((p) => p.paint === scratch.paint && p.metal === scratch.metal)
+      return {
+        title: `Scratched paint · ${pr?.name || "Custom"}`,
+        desc: "Painted coat over polished metal — scratches, chips and wear are generated, the metal shows through.",
+        thumb: scratchThumb(scratch.paint, scratch.metal),
       }
     }
     if (tsOn) {
@@ -1661,6 +1680,7 @@ export default function MaterialTool() {
               layeredSettings={layered}
               tortoiseSettings={tortoise}
               terrazzoSettings={terrazzo}
+              scratchSettings={scratch}
               candySettings={candy}
               dotColor={tv.vars["--on-ground-faint"]}
               showGrid={showGrid}
@@ -1917,6 +1937,8 @@ export default function MaterialTool() {
                     <Fragment key={key}>
                       {key === "dirtyGlass" ? (
                         <Tile round image={PREVIEW("candy")} color={candyThumb([candy.c1, candy.c2, candy.c3])} title="Candy" on={procPick === "candy"} onClick={() => pickMaterial(() => setProcPick("candy"))} />
+                      ) : key === "paintedMetal" ? (
+                        <Tile round color={scratchThumb(scratch.paint, scratch.metal)} title="Scratched paint" on={procPick === "scratch"} onClick={() => pickMaterial(() => setProcPick("scratch"))} />
                       ) : key === "terrazzo" ? (
                         <Tile round image={PREVIEW("terrazzo")} color={terrazzoThumb(terrazzo.base, [terrazzo.c1, terrazzo.c2, terrazzo.c3, terrazzo.c4])} title="Terrazzo" on={procPick === "terrazzo"} onClick={() => pickMaterial(() => setProcPick("terrazzo"))} />
                       ) : (
@@ -2102,6 +2124,55 @@ export default function MaterialTool() {
                     <BField icon="orbit" label="Side" value={candy.edgeAngle} min={-180} max={180} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setCd({ edgeAngle: v })} />
                     <BField icon="dial" label="Focus" hint="0 = all around · 1 = only from the chosen side" value={candy.edgeFocus} min={0} max={1} step={0.01} onChange={(v) => setCd({ edgeFocus: v })} />
                     <BField icon="spark" label="Gloss" value={candy.gloss} min={0} max={1} step={0.01} onChange={(v) => setCd({ gloss: v })} />
+                  </div>
+                </>
+              )}
+
+              {smOn && (
+                <>
+                  <div className="kk-card">
+                    <span className="tlabel">PRESETS</span>
+                    <div className="mat-lib ts-presets">
+                      {SCRATCH_PRESETS.map((p) => (
+                        <Tile key={p.name} round color={scratchThumb(p.paint, p.metal)} title={p.name} on={scratch.paint === p.paint && scratch.metal === p.metal} onClick={() => setSm({ paint: p.paint, metal: p.metal, hue: 0 })} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="kk-card">
+                    <span className="tlabel">COLOUR</span>
+                    <BColorField label="Paint" value={scratch.paint} onChange={(v) => setSm({ paint: v })} />
+                    <BColorField label="Metal" value={scratch.metal} onChange={(v) => setSm({ metal: v })} />
+                    <BField icon="hue" label="Paint hue" value={scratch.hue} min={0} max={360} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setSm({ hue: v })} />
+                  </div>
+                  <div className="kk-card">
+                    <div className="kk-row kk-row--between">
+                      <span className="tlabel">SCRATCHES</span>
+                      <button type="button" className="kk-pill" onClick={() => setSm({ seed: Math.floor(Math.random() * 9999) })} title="New pattern">
+                        <Icon name="shuffle" />
+                        Shuffle
+                      </button>
+                    </div>
+                    <BField icon="circle" label="Amount" value={scratch.scratches} min={0} max={1} step={0.01} onChange={(v) => setSm({ scratches: v })} />
+                    <BField icon="snow" label="Hairlines" hint="Fine hairline scratches" value={scratch.hairlines} min={0} max={1} step={0.01} onChange={(v) => setSm({ hairlines: v })} />
+                    <BField icon="width" label="Length" value={scratch.length} min={0} max={1} step={0.01} onChange={(v) => setSm({ length: v })} />
+                    <BField icon="pan" label="Width" value={scratch.width} min={0} max={1} step={0.01} onChange={(v) => setSm({ width: v })} />
+                    <BField icon="orbit" label="Direction" value={scratch.direction} min={-90} max={90} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setSm({ direction: v })} />
+                    <BField icon="dial" label="Spread" hint="0 = all parallel · 1 = any direction" value={scratch.spread} min={0} max={1} step={0.01} onChange={(v) => setSm({ spread: v })} />
+                    <BField icon="height" label="Depth" hint="How deep the grooves look" value={scratch.depth} min={0} max={1} step={0.01} onChange={(v) => setSm({ depth: v })} />
+                    <BField icon="grid" label="Scale" value={scratch.scale} min={0.3} max={3} step={0.01} onChange={(v) => setSm({ scale: v })} />
+                  </div>
+                  <div className="kk-card">
+                    <span className="tlabel">CHIPS & WEAR</span>
+                    <BField icon="circle" label="Chips" hint="Flakes where the paint came off" value={scratch.chips} min={0} max={1} step={0.01} onChange={(v) => setSm({ chips: v })} />
+                    <BField icon="width" label="Chip size" value={scratch.chipSize} min={0} max={1} step={0.01} onChange={(v) => setSm({ chipSize: v })} />
+                    <BField icon="drop" label="Wear" hint="Soft worn-through areas" value={scratch.wear} min={0} max={1} step={0.01} onChange={(v) => setSm({ wear: v })} />
+                  </div>
+                  <div className="kk-card">
+                    <span className="tlabel">FINISH</span>
+                    <BField icon="snow" label="Paint roughness" value={scratch.paintRough} min={0} max={1} step={0.01} onChange={(v) => setSm({ paintRough: v })} />
+                    <BField icon="spark" label="Paint gloss" value={scratch.gloss} min={0} max={1} step={0.01} onChange={(v) => setSm({ gloss: v })} />
+                    <BField icon="snow" label="Metal roughness" hint="Low = polished mirror metal" value={scratch.metalRough} min={0} max={1} step={0.01} onChange={(v) => setSm({ metalRough: v })} />
+                    <BField icon="grid" label="Brushed" hint="Fine streaks in the metal" value={scratch.brushed} min={0} max={1} step={0.01} onChange={(v) => setSm({ brushed: v })} />
                   </div>
                 </>
               )}
@@ -2293,7 +2364,7 @@ export default function MaterialTool() {
                 </>
               )}
 
-              {((materialTypeTab === "pbr" && !tsOn && !tzOn && !cdOn) || materialTypeTab === "custom") && (
+              {((materialTypeTab === "pbr" && !tsOn && !tzOn && !cdOn && !smOn) || materialTypeTab === "custom") && (
                 <>
                   <div className="kk-card" id="matSurface">
                     <BField icon="layers" label="Normal scale" value={materialSettings.normalScale} min={0} max={3} step={0.1} onChange={(v) => setMat({ normalScale: v })} />

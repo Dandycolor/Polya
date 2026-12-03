@@ -15,10 +15,11 @@ product shot and export it — no install, everything runs in WebGL.
 - **3D models** — GLB/GLTF upload or model search; the Stanford Bunny is the default.
 
 ### Materials
-- **PBR presets** — texture sets with hue shift, plus three procedural ones:
+- **PBR presets** — texture sets with hue shift, plus four procedural ones:
   - **Tortoiseshell** — swirled translucent acetate with presets and pattern controls;
   - **Terrazzo** — stone chips in a binder, sizes, amounts, colours;
   - **Candy** — frosted gradient plastic with inner glow, milky edge and a crisp edge light.
+  - **Scratched paint** — a painted coat over polished metal: generated scratches (amount, hairlines, length, width, direction, spread, depth), chips and wear; the metal shows through.
 - **Glass** — transmission, IOR, thickness, attenuation, iridescence; double-sided, so inner layers show through.
 - **Custom PBR** — colour, roughness, metalness and normal maps, including a **random generative normal map**.
 - **Gradient**, **Matcap** (with a rotatable painted light) and **Layered** (gradient over matcap "holes").

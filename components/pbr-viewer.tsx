@@ -16,6 +16,7 @@ import { createLayeredMaterial, updateLayeredMaterial, type LayeredSettings } fr
 import { createTortoiseMaterial, updateTortoiseMaterial, type TortoiseSettings } from "@/lib/tortoise-material"
 import { createCandyMaterial, updateCandyMaterial, type CandySettings } from "@/lib/candy-material"
 import { createTerrazzoMaterial, updateTerrazzoMaterial, type TerrazzoSettings } from "@/lib/terrazzo-material"
+import { createScratchMaterial, updateScratchMaterial, type ScratchSettings } from "@/lib/scratched-metal-material"
 
 /* Override materials (Layered, Tortoise…): while on, every mesh of the shape wears the shared override;
    switching off puts each mesh's own material back. Checked every frame so meshes that remount
@@ -81,6 +82,14 @@ function TerrazzoApplier({ settings }: { settings?: TerrazzoSettings }) {
   const mat = useMemo(() => createTerrazzoMaterial(), [])
   useEffect(() => {
     if (settings) updateTerrazzoMaterial(mat, settings)
+  }, [mat, settings])
+  return <OverrideApplier material={mat} on={!!settings?.enabled} />
+}
+
+function ScratchApplier({ settings }: { settings?: ScratchSettings }) {
+  const mat = useMemo(() => createScratchMaterial(), [])
+  useEffect(() => {
+    if (settings) updateScratchMaterial(mat, settings)
   }, [mat, settings])
   return <OverrideApplier material={mat} on={!!settings?.enabled} />
 }
@@ -2450,8 +2459,9 @@ function SceneContent({
   layeredSettings,
   tortoiseSettings,
   terrazzoSettings,
+  scratchSettings,
   candySettings,
-}: SceneContentProps & { layeredSettings?: LayeredSettings; tortoiseSettings?: TortoiseSettings; terrazzoSettings?: TerrazzoSettings; candySettings?: CandySettings } & { onExportReady: (fn: () => void) => void, onExportGeometryReady: (fn: () => void) => void, onExportSTLReady: (fn: () => void) => void, onExportOBJReady: (fn: () => void) => void, backgroundColor?: string, dotGrid?: boolean, dotColor?: string }) {
+}: SceneContentProps & { layeredSettings?: LayeredSettings; tortoiseSettings?: TortoiseSettings; terrazzoSettings?: TerrazzoSettings; scratchSettings?: ScratchSettings; candySettings?: CandySettings } & { onExportReady: (fn: () => void) => void, onExportGeometryReady: (fn: () => void) => void, onExportSTLReady: (fn: () => void) => void, onExportOBJReady: (fn: () => void) => void, backgroundColor?: string, dotGrid?: boolean, dotColor?: string }) {
   const { gl, scene, camera } = useThree()
   const size = useThree((s) => s.size)
   const dpr = useThree((s) => s.viewport.dpr)
@@ -2928,6 +2938,7 @@ function SceneContent({
       <LayeredApplier settings={layeredSettings} seed={(geometrySettings as any).blob?.seed ?? 0} />
       <TortoiseApplier settings={tortoiseSettings} />
       <TerrazzoApplier settings={terrazzoSettings} />
+      <ScratchApplier settings={scratchSettings} />
       <CandyApplier settings={candySettings} />
     </>
   )
@@ -2962,6 +2973,7 @@ const PBRViewerInner = forwardRef<
   layeredSettings?: LayeredSettings
   tortoiseSettings?: TortoiseSettings
   terrazzoSettings?: TerrazzoSettings
+  scratchSettings?: ScratchSettings
   candySettings?: CandySettings
   cameraSettings?: CameraSettings
   aoSettings?: AOSettings
@@ -2989,7 +3001,7 @@ const PBRViewerInner = forwardRef<
   onGeometrySettingsChange?: (settings: Partial<GeometrySettings>) => void
   }
 >(function PBRViewer(
-  { geometrySettings, materialSettings, lightingSettings, renderMode, matcapTexture, matcapHueShift, matcapSettings, backgroundColor, dotGrid, dotColor, layeredSettings, tortoiseSettings, terrazzoSettings, candySettings, cameraSettings, aoSettings, postSettings, showGrid, showRotateControls, gradientSettings, customMaterial, onModelLoadError, onGeometrySettingsChange },
+  { geometrySettings, materialSettings, lightingSettings, renderMode, matcapTexture, matcapHueShift, matcapSettings, backgroundColor, dotGrid, dotColor, layeredSettings, tortoiseSettings, terrazzoSettings, scratchSettings, candySettings, cameraSettings, aoSettings, postSettings, showGrid, showRotateControls, gradientSettings, customMaterial, onModelLoadError, onGeometrySettingsChange },
   ref,
   ) {
   const exportFnRef = useRef<(() => void) | null>(null)
@@ -3069,6 +3081,7 @@ const PBRViewerInner = forwardRef<
             layeredSettings={layeredSettings}
             tortoiseSettings={tortoiseSettings}
             terrazzoSettings={terrazzoSettings}
+            scratchSettings={scratchSettings}
             candySettings={candySettings}
             gradientSettings={gradientSettings}
             customMaterial={customMaterial}
