@@ -200,17 +200,18 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
         el.style.setProperty("--wburst", burst.toFixed(3))
         el.style.setProperty("--wf", `${(tr * (far + 200)).toFixed(1)}px`)
         // glass: a light frost underneath, then a strong lens warp + RGB split + smear on top
-        const blurPx = 2 + 6 * Math.max(burst, fade * 0.5)
+        const blurPx = 3 + 19 * Math.max(burst, fade * 0.55)
         el.style.setProperty("--wblur", `${blurPx.toFixed(1)}px`)
-        const warp = 34 * burst + 22 * fade
-        const split = 2 + 9 * burst + 4 * fade
+        const warp = 56 * burst + 30 * fade
+        const split = 1 + 4 * burst + 2 * fade
         dispG.current?.setAttribute("scale", warp.toFixed(1))
         offR.current?.setAttribute("dx", (-split).toFixed(1))
         offR.current?.setAttribute("dy", (-split * 0.35).toFixed(1))
         offB.current?.setAttribute("dx", split.toFixed(1))
         offB.current?.setAttribute("dy", (split * 0.35).toFixed(1))
-        smear.current?.setAttribute("stdDeviation", `${(0.6 + 2.4 * burst).toFixed(2)} ${(0.3 + 0.8 * burst).toFixed(2)}`)
-        turbRim.current?.setAttribute("baseFrequency", `${(0.011 + 0.004 * Math.sin(ms * 0.0021)).toFixed(5)} ${(0.016 + 0.005 * Math.cos(ms * 0.0017)).toFixed(5)}`)
+        // the bent copy is frosted as much as the layer under it, so where the two blend there's no sharp ghost
+        smear.current?.setAttribute("stdDeviation", (blurPx * 0.85).toFixed(2))
+        turbRim.current?.setAttribute("baseFrequency", `${(0.0035 + 0.0012 * Math.sin(ms * 0.0021)).toFixed(5)} ${(0.005 + 0.0015 * Math.cos(ms * 0.0017)).toFixed(5)}`)
         flares.current?.draw({ W, H, dpr, t: ms / 1000, a: fade, seed, s0, front, reach, ox: x, oy: y, burst })
         if (ms < DUR) raf.current = requestAnimationFrame(frame)
         else {
@@ -228,8 +229,8 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
       <svg className="xwave-defs" width="0" height="0" aria-hidden="true">
         <filter id="xwave-rim-refract" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           {/* glass with dispersion: each colour channel is bent a little differently, then recombined */}
-          <feTurbulence ref={turbRim} type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="9" result="n" />
-          {/* lens warp: the whole backdrop is pushed around by the noise */}
+          <feTurbulence ref={turbRim} type="fractalNoise" baseFrequency="0.0035 0.005" numOctaves="1" seed="9" result="n" />
+          {/* lens warp: big smooth bends, like looking through a thick lump of glass */}
           <feDisplacementMap ref={dispG} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="bent" />
           {/* chromatic split: red one way, blue the other (green stays put), a touch of smear on each */}
           <feOffset ref={offR} in="bent" dx="0" dy="0" result="ro" />
