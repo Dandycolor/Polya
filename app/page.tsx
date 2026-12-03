@@ -1851,7 +1851,7 @@ export default function MaterialTool() {
                         <div className="icon-grid">
                           {iconSearchResults.icons.map((icon) => (
                             <button key={icon.id} type="button" className={selectedIcon?.id === icon.id ? "is-on" : ""} onClick={() => handleSelectIcon(icon)} title={`${icon.name} (${icon.prefix})`}>
-                              <img src={icon.preview_url || "/placeholder.svg"} alt={icon.name} loading="lazy" />
+                              <img src={icon.preview_url || "/placeholder.svg"} alt="" loading="lazy" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")} />
                             </button>
                           ))}
                         </div>

@@ -296,10 +296,14 @@
 .polya .kk-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--paper);font:500 calc(13px * var(--fz,1))/1 var(--font-ui)}
 .polya .kk-search input::placeholder{color:var(--panel-muted)}
 .polya .kk-search .kk-ibtn{background:transparent;color:var(--panel-muted);width:28px;height:28px}
-.polya .icon-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:248px;overflow-y:auto;scrollbar-width:thin}
+.polya .icon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow-x:hidden;gap:6px;max-height:248px;overflow-y:auto;scrollbar-width:thin}
 .polya .icon-grid button{aspect-ratio:1;border:0;border-radius:var(--radius-sm);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:8px;transition:transform .15s var(--spring),background-color .15s}
 .polya .icon-grid button:hover{transform:scale(1.06)}
-.polya .icon-grid img{width:100%;height:100%;filter:invert(1)}
+.polya .icon-grid img{width:100%;height:100%;min-width:0;object-fit:contain;filter:invert(1)}
+.polya .icon-grid button{background:var(--pz-ctl,var(--panel))}
+.polya.kk-block .kn-bridge .icon-grid button.is-on{background:var(--kn-text)}
+.polya:not(.kk-ground-dark) .icon-grid img{filter:none}
+.polya:not(.kk-ground-dark) .icon-grid button.is-on img{filter:invert(1)}
 .polya .icon-grid button.is-on{background:var(--paper)}
 .polya .icon-grid button.is-on img{filter:none}
 .polya .kk-drop{flex-direction:row;align-items:center;gap:12px;cursor:pointer;border:1.5px dashed var(--panel-line);background:transparent}

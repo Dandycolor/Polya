@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       if (allIcons.length >= Number.parseInt(limit)) break
 
       const response = await fetch(
-        `https://api.iconify.design/search?query=${encodeURIComponent(searchQuery)}&limit=${limit * 2}`,
+        `https://api.iconify.design/search?query=${encodeURIComponent(searchQuery)}&limit=${Number.parseInt(limit) * 2}`,
       )
 
       if (response.ok) {
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
         id: iconName,
         prefix,
         name,
-        preview_url: `https://api.iconify.design/${prefix}/${name}.svg?height=64`,
+        preview_url: `/api/icons/preview?icon=${encodeURIComponent(`${prefix}:${name}`)}`,
       }
     })
 
