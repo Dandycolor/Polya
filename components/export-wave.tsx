@@ -88,8 +88,8 @@ void main() {
   float glow = exp(-d / max(width, 1.0)) * strength + exp(-d / 4.0) * strength * 0.5;
   // the burst: a big soft flare blooming at the button, hugging the edge it sits on
   float bd = length((p - uOrigin) * vec2(1.0, 1.25));
-  float burst = uBurst * exp(-bd / (90.0 + 170.0 * uBurst)) * (0.6 + 0.4 * exp(-d / 120.0));
-  glow += burst * 1.2;
+  float burst = uBurst * exp(-bd / (90.0 + 150.0 * uBurst)) * exp(-d / 70.0);
+  glow += burst * 0.9;
   vec3 col = 0.68 + 0.32 * cos(6.28318 * (hue + uT * 0.15 + vec3(0.0, 0.33, 0.67)));
   col = mix(col, vec3(1.0), exp(-d / 4.0) * 0.6 + headSum * 0.25 + burst * 0.35);
   float a = clamp(glow * uA, 0.0, 1.0);
@@ -198,9 +198,9 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
         el.style.setProperty("--wrim", fade.toFixed(3))
         el.style.setProperty("--wburst", burst.toFixed(3))
         el.style.setProperty("--wf", `${(tr * (far + 200)).toFixed(1)}px`)
-        const blurPx = 3 + 13 * Math.max(burst, fade * 0.6)
+        const blurPx = 4 + 22 * Math.max(burst, fade * 0.55)
         el.style.setProperty("--wblur", `${blurPx.toFixed(1)}px`)
-        const sc = fade * 26 + burst * 40
+        const sc = fade * 14 + burst * 16
         dispR.current?.setAttribute("scale", (sc * 1.25).toFixed(1))
         dispG.current?.setAttribute("scale", sc.toFixed(1))
         dispB.current?.setAttribute("scale", (sc * 0.75).toFixed(1))
