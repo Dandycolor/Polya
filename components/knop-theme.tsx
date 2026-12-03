@@ -7,7 +7,7 @@
    - Alt+K hides / shows the studio. */
 
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react"
-import { KnopScope, ThemeStudioPanel, parseTheme, useThemeLibrary, type KnopTheme } from "knop/kn"
+import { KnopScope, ThemeStudioPanel, ensureFont, parseTheme, useThemeLibrary, type KnopTheme } from "knop/kn"
 import themeFile from "@/theme/polya.json"
 
 const BASE: KnopTheme = parseTheme(themeFile)!.theme
@@ -61,9 +61,12 @@ export function PolyaThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setStudio(process.env.NODE_ENV === "development" || new URLSearchParams(location.search).has("studio"))
   }, [])
+  const theme = studio ? live : BASE
+  // bridged windows read --kn-* vars without a KnopScope, so load the theme's web font here too
+  useEffect(() => ensureFont(theme.font), [theme.font])
   return (
     <GroundCtx.Provider value={{ ground, setGround }}>
-      <ThemeCtx.Provider value={studio ? live : BASE}>
+      <ThemeCtx.Provider value={theme}>
         {children}
         {studio && <Studio onTheme={setLive} />}
       </ThemeCtx.Provider>
