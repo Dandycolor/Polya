@@ -34,6 +34,10 @@ const PZ_MAP: [string, string][] = [
   ["--kn-border", "--pz-border"],
   ["--kn-shadow", "--pz-shadow"],
   ["--kn-blur", "--pz-blur"],
+  ["--kn-text", "--pz-text"],
+  ["--kn-dim", "--pz-dim"],
+  ["--kn-faint", "--pz-faint"],
+  ["--kn-thumb", "--pz-thumb"],
 ]
 
 /** Theme vars for a window / scope, with the colours redirected to the app look tokens. */

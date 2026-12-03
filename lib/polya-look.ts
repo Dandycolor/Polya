@@ -58,10 +58,22 @@ export function saveLook(l: PolyaLook) {
 export function lookVars(l: PolyaLook, dark: boolean): CSSProperties {
   const ink = dark ? "#fff" : "#000"
   const shade = dark ? "#000" : "#fff"
-  const mix = (a: number) =>
-    a === 0 ? "var(--ground)" : `color-mix(in srgb, var(--ground), ${a < 0 ? shade : ink} ${Math.min(100, Math.abs(a))}%)`
+  // light grounds show tints much more strongly: soften the "toward ink" steps there
+  const k = dark ? 1 : 0.6
+  const mix = (a0: number) => {
+    const a = a0 > 0 ? a0 * k : a0
+    return (
+      a === 0 ? "var(--ground)" : `color-mix(in srgb, var(--ground), ${a < 0 ? shade : ink} ${Math.min(100, Math.abs(a))}%)`
+    )
+  }
+  // text follows the real ground, whatever mode the Knop theme is in
+  const t = dark ? "255,255,255" : "18,14,22"
   const win = mix(l.win)
   return {
+    "--pz-text": `rgba(${t},${dark ? 0.96 : 0.92})`,
+    "--pz-dim": `rgba(${t},${dark ? 0.66 : 0.68})`,
+    "--pz-faint": `rgba(${t},${dark ? 0.42 : 0.48})`,
+    "--pz-thumb": dark ? "rgba(255,255,255,.92)" : "rgba(18,14,22,.85)",
     "--pz-win-solid": win,
     "--pz-win": l.winAlpha >= 100 ? win : `color-mix(in srgb, ${win}, transparent ${100 - l.winAlpha}%)`,
     "--pz-blur": `${l.blur}px`,

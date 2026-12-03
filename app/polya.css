@@ -567,3 +567,7 @@
 .polya .geobar .gname{width:var(--control-md);height:var(--control-md)}
 @media (max-width:720px){.polya .topr .kk-ibtn{width:36px;height:36px}}
 .polya .geobar .gname svg,.polya .geobar .gname .kk-icon{width:44%;height:44%}
+/* tray icons follow the real ground (readable on light grounds too) */
+.polya .tray .kk-ibtn--ground:not(.is-on){color:var(--pz-dim)!important}
+.polya .tray .kk-ibtn--ground:not(.is-on):hover,.polya .tray .tray-shapes button{color:var(--pz-text)!important}
+.polya .tray hr{background:var(--pz-faint)}
