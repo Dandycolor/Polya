@@ -160,6 +160,7 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
   const dispR = useRef<SVGFEDisplacementMapElement>(null)
   const dispG = useRef<SVGFEDisplacementMapElement>(null)
   const dispB = useRef<SVGFEDisplacementMapElement>(null)
+  const frost = useRef<SVGFEGaussianBlurElement>(null)
   const turbRim = useRef<SVGFETurbulenceElement>(null)
   const raf = useRef(0)
 
@@ -198,7 +199,9 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
         el.style.setProperty("--wrim", fade.toFixed(3))
         el.style.setProperty("--wburst", burst.toFixed(3))
         el.style.setProperty("--wf", `${(tr * (far + 200)).toFixed(1)}px`)
-        el.style.setProperty("--wblur", `${(2 + 9 * Math.max(burst, fade * 0.5)).toFixed(1)}px`)
+        const blurPx = 2 + 10 * Math.max(burst, fade * 0.55)
+        el.style.setProperty("--wblur", `${blurPx.toFixed(1)}px`)
+        frost.current?.setAttribute("stdDeviation", (blurPx * 0.9).toFixed(2))
         const sc = fade * 26 + burst * 40
         dispR.current?.setAttribute("scale", (sc * 1.25).toFixed(1))
         dispG.current?.setAttribute("scale", sc.toFixed(1))
@@ -229,7 +232,9 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
           <feDisplacementMap ref={dispB} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="db" />
           <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
           <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
-          <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" />
+          <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="bent" />
+          {/* the frosting is done here too: some Chromium builds drop the CSS blur() that follows a url() */}
+          <feGaussianBlur ref={frost} in="bent" stdDeviation="0" edgeMode="duplicate" />
         </filter>
       </svg>
       <div className="xwave-refract" />
