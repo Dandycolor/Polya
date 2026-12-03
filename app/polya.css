@@ -501,16 +501,19 @@
 .polya .kk-win.is-draggable .phead{padding-top:6px}
 
 /* ===== background switch (top bar): round button unfolding into the ground swatches ===== */
-.polya .bgsw{display:inline-flex;align-items:center;height:calc(var(--control-lg) * .82);border-radius:var(--radius-pill);background:transparent;transition:background-color .3s,padding .4s var(--spring)}
-.polya .bgsw.is-open{background:var(--ground-tint);padding-right:6px}
-.polya .bgsw-btn{position:relative;flex:none;border-radius:var(--radius-pill)!important;transition:background-color .2s,color .2s}
+/* closed: the same round button as Light / Rotate; open: a pill like the dot-grid group
+   (48px, 6px inset) with the active button as a 36px circle inside it */
+.polya .bgsw{display:inline-flex;align-items:center;height:var(--control-md);border-radius:var(--radius-pill);background:transparent;transition:background-color .3s,padding .4s var(--spring)}
+.polya .bgsw.is-open{background:var(--ground-tint);padding:0 6px}
+.polya .bgsw-btn{position:relative;flex:none;border-radius:var(--radius-pill)!important;transition:background-color .2s,color .2s,width .35s var(--spring),height .35s var(--spring)}
 .polya .bgsw-btn .kk-icon{width:22px;height:22px}
-.polya .bgsw-btn.is-on{background:var(--ground-active)!important;color:var(--on-ground-active)!important}
-.polya .bgsw-list{display:flex;align-items:center;gap:10px;max-width:0;opacity:0;overflow:hidden;padding:4px 0;transition:max-width .45s var(--spring),opacity .25s,padding .45s var(--spring)}
-.polya .bgsw.is-open .bgsw-list{max-width:260px;opacity:1;padding:4px 8px 4px 12px}
-.polya .bgsw-sw{flex:none;width:26px;height:26px;border:0;padding:0;border-radius:8px;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08);transition:transform .2s var(--spring),box-shadow .2s}
-.polya .bgsw-sw:hover{transform:scale(1.12)}
-.polya .bgsw-sw.is-on{box-shadow:0 0 0 2.5px var(--ground-tint),0 0 0 4.5px var(--on-ground)}
+.polya .bgsw.is-open .bgsw-btn{width:36px;height:36px;box-shadow:none;background:var(--ground-active)!important;color:var(--on-ground-active)!important}
+.polya .bgsw.is-open .bgsw-btn .kk-icon{width:20px;height:20px}
+.polya .bgsw-list{display:flex;align-items:center;gap:12px;max-width:0;opacity:0;overflow:hidden;padding:8px 0;transition:max-width .45s var(--spring),opacity .25s,padding .45s var(--spring)}
+.polya .bgsw.is-open .bgsw-list{max-width:240px;opacity:1;padding:8px 8px 8px 12px}
+.polya .bgsw-sw{flex:none;width:20px;height:20px;border:0;padding:0;border-radius:6px;cursor:pointer;background:var(--c)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:transform .2s var(--spring),box-shadow .2s}
+.polya .bgsw-sw:hover{transform:scale(1.15)}
+.polya .bgsw-sw.is-on{box-shadow:0 0 0 2px var(--ground-tint),0 0 0 3.5px var(--on-ground)}
 .bgsw-picker{display:grid;gap:8px}
 .bgsw-dropper{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}
 .polya .topc:has([data-kn-popover]){z-index:40}
