@@ -491,3 +491,11 @@
 .polya .ab-pad{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;background:var(--kn-well, rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--kn-ctl-border, rgba(255,255,255,.08));cursor:crosshair;touch-action:none;margin:4px 0 6px;
   background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:25% 25%;background-position:center}
 .polya .ab-dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;box-shadow:0 0 0 2px var(--kn-text, #fff), 0 1px 6px rgba(0,0,0,.5);background:radial-gradient(circle, var(--kn-text, #fff) 0 2.5px, transparent 3px);pointer-events:none}
+
+/* ===== draggable windows: a grab bar centred on top instead of the dot grip before the title ===== */
+.polya .kk-win.is-draggable .phead .kk-eyebrow::before{content:none}
+.polya .kk-win.is-draggable::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:currentColor;opacity:.22;pointer-events:none;transition:opacity .15s,width .15s,margin .15s;z-index:1}
+.polya .kk-win.is-draggable:has(.phead:hover)::before{opacity:.4}
+.polya .kk-win.is-dragging::before{opacity:.55;width:44px;margin-left:-22px}
+.polya .kk-panel.kn-bridge.kk-win.is-draggable::before{background:var(--kn-text)}
+.polya .kk-win.is-draggable .phead{padding-top:6px}
