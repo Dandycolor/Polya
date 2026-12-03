@@ -20,6 +20,7 @@ export interface PolyaLook {
   shadow: number // window shadow 0…1
   round: boolean // round buttons in the top bar (instead of squircles)
   tileBg: boolean // every library tile on its own plate (off = only the selected one)
+  invert: boolean // inverted: windows a step lighter than the ground, controls sunk darker than it
 }
 
 export const LOOK_DEFAULT: PolyaLook = {
@@ -34,6 +35,7 @@ export const LOOK_DEFAULT: PolyaLook = {
   shadow: 0,
   round: true,
   tileBg: false,
+  invert: false,
 }
 
 export const LOOK_KEY = "polya:look:v1"
@@ -68,7 +70,13 @@ export function lookVars(l: PolyaLook, dark: boolean): CSSProperties {
   }
   // text follows the real ground, whatever mode the Knop theme is in
   const t = dark ? "255,255,255" : "18,14,22"
-  const win = mix(l.win)
+  const sink = (a: number) => `color-mix(in srgb, var(--ground), ${shade} ${Math.min(100, a)}%)`
+  // inverted: windows (and bars) raised above the ground, controls sunk below it
+  const win = l.invert ? mix(Math.abs(l.win) * 0.25) : mix(l.win)
+  const bar = l.invert ? win : mix(l.bar)
+  const ctl = l.invert ? sink(l.ctl * 0.4) : mix(l.ctl)
+  const ctlHi = l.invert ? sink(l.ctl * 0.15) : mix(l.ctl + 8)
+  const fill = l.invert ? mix(l.fill * 0.5) : mix(l.fill)
   return {
     "--pz-text": `rgba(${t},${dark ? 0.96 : 0.92})`,
     "--pz-dim": `rgba(${t},${dark ? 0.66 : 0.68})`,
@@ -77,10 +85,10 @@ export function lookVars(l: PolyaLook, dark: boolean): CSSProperties {
     "--pz-win-solid": win,
     "--pz-win": l.winAlpha >= 100 ? win : `color-mix(in srgb, ${win}, transparent ${100 - l.winAlpha}%)`,
     "--pz-blur": `${l.blur}px`,
-    "--pz-bar": mix(l.bar),
-    "--pz-ctl": mix(l.ctl),
-    "--pz-ctl-hi": mix(l.ctl + 8),
-    "--pz-fill": mix(l.fill),
+    "--pz-bar": bar,
+    "--pz-ctl": ctl,
+    "--pz-ctl-hi": ctlHi,
+    "--pz-fill": fill,
     "--pz-active": `color-mix(in srgb, var(--ground), #000 ${dark ? l.active : Math.min(100, l.active + 25)}%)`,
     "--pz-border": l.border > 0 ? mix(l.border) : "transparent",
     "--pz-shadow": l.shadow > 0 ? `0 ${Math.round(14 * l.shadow)}px ${Math.round(44 * l.shadow)}px rgba(0,0,0,${(0.4 * l.shadow).toFixed(2)})` : "0 0 0 0 transparent",

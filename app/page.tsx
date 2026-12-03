@@ -2747,6 +2747,9 @@ export default function MaterialTool() {
                 >
                   <Folder title="Surfaces" onReset={() => setLook({ ...LOOK_DEFAULT })}>
                     <KnCaption>Every surface is the background colour, a step darker or lighter — one family of tints.</KnCaption>
+                    <Row label="Inverted" hint="Light windows, dark sunk controls">
+                      <Toggle value={look.invert} onChange={(v) => setLk({ invert: v })} label="Inverted" />
+                    </Row>
                     <SliderRow label="Windows" hint="− darker than the background · + lighter" value={look.win} min={-90} max={60} step={1} onChange={(v) => setLk({ win: v })} />
                     <SliderRow label="Window opacity" value={look.winAlpha} min={40} max={100} step={1} format={(v) => `${Math.round(v)}%`} onChange={(v) => setLk({ winAlpha: v })} />
                     {look.winAlpha < 100 && <SliderRow label="Glass blur" value={look.blur} min={0} max={60} step={1} format={(v) => `${Math.round(v)}px`} onChange={(v) => setLk({ blur: v })} />}
