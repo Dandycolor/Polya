@@ -64,7 +64,7 @@ export const SCRATCH_DEFAULT: ScratchSettings = {
   wear: 0.15,
   paintRough: 0.38,
   gloss: 0.5,
-  metalRough: 0.18,
+  metalRough: 0.28,
   brushed: 0.4,
   seed: 7,
 }
@@ -100,12 +100,14 @@ float smFbm(vec3 p) {
   return s;
 }
 
-// one layer of scratches in a 2D projection: random tapered segments, one candidate per cell
-// x = groove coverage 0…1
-float smLayer(vec2 p, float density, float len, float width, float layerSeed) {
+// one layer of scratches in a 2D projection: random tapered segments, one candidate per cell.
+// x = coverage 0…1 (antialiased), yz = analytic gradient of the groove height (for the normal —
+// smooth per pixel, unlike screen-space derivatives which step in 2×2 blocks)
+vec3 smLayer(vec2 p, float density, float len, float width, float layerSeed) {
   vec2 cell = floor(p), f = fract(p);
-  float aa = length(fwidth(p)) + 1e-4;
+  float aa = length(fwidth(p)) * 0.75 + 1e-5;
   float m = 0.0;
+  vec2 grad = vec2(0.0);
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
     vec2 o = vec2(float(x), float(y));
     vec3 h = smHash3(cell + o + layerSeed);
@@ -114,31 +116,47 @@ float smLayer(vec2 p, float density, float len, float width, float layerSeed) {
     float ang = smDir + (g.x - 0.5) * smSpread * 3.14159;
     vec2 d = vec2(cos(ang), sin(ang));
     float L = len * (0.35 + 0.65 * g.y);
-    vec2 c = o + h.xy;
-    vec2 a = c - d * L * 0.5;
+    vec2 a = o + h.xy - d * L * 0.5;
     vec2 pa = f - a;
     float t = clamp(dot(pa, d) / L, 0.0, 1.0);
-    float dist = length(pa - d * t * L);
-    // slight wobble so lines aren't ruler-straight
-    float w = width * (0.4 + 0.9 * g.z) * pow(sin(3.14159 * t), 0.6);
-    m = max(m, 1.0 - smoothstep(w * 0.5, w * 0.5 + aa, dist));
+    vec2 off = pa - d * t * L;
+    float dist = length(off);
+    float hw = 0.5 * width * (0.4 + 0.9 * g.z) * pow(sin(3.14159 * t), 0.6);
+    float cov = 1.0 - smoothstep(hw - aa * 0.5, hw + aa * 0.5, dist);
+    if (cov > m) {
+      m = cov;
+      // rounded groove: height = -(1 - (dist/R)^2) inside R → gradient points away from the axis
+      float R = hw + aa;
+      float q = clamp(dist / R, 0.0, 1.0);
+      grad = (dist > 1e-6 && q < 1.0) ? (2.0 * q / R) * (off / dist) : vec2(0.0);
+    }
   }
-  return m;
+  return vec3(m, grad);
 }
 
-float smScratches2D(vec2 p) {
-  float coarse = smLayer(p, smAmount * 0.85, 0.35 + smLen * 1.3, 0.004 + smWidth * 0.03, 0.0);
-  float fine = smLayer(p * 3.1 + 5.3, smHair, 0.3 + smLen * 1.2, 0.002 + smWidth * 0.012, 41.0) * 0.85;
-  float fine2 = smLayer(p * 6.7 + 9.1, smHair * 0.8, 0.25 + smLen, 0.0015 + smWidth * 0.008, 83.0) * 0.6;
-  fine = max(fine, fine2);
-  return max(coarse, fine);
+// returns coverage + 2D height gradient of all scratch layers in one projection
+vec3 smScratches2D(vec2 p) {
+  vec3 c = smLayer(p, smAmount * 0.85, 0.35 + smLen * 1.3, 0.004 + smWidth * 0.03, 0.0);
+  vec3 f1 = smLayer(p * 3.1 + 5.3, smHair, 0.3 + smLen * 1.2, 0.002 + smWidth * 0.012, 41.0);
+  vec3 f2 = smLayer(p * 6.7 + 9.1, smHair * 0.8, 0.25 + smLen, 0.0015 + smWidth * 0.008, 83.0);
+  f1 = vec3(f1.x * 0.85, f1.yz * 3.1 * 0.5);
+  f2 = vec3(f2.x * 0.6, f2.yz * 6.7 * 0.3);
+  vec3 r = c;
+  if (f1.x > r.x) r = f1;
+  if (f2.x > r.x) r = f2;
+  return r;
 }
+
+vec3 smGrad;      // object-space gradient of the groove height
 
 void smCompute() {
   vec3 P = vSmObj * (1.6 / smScale);
   vec3 w = pow(abs(normalize(vSmN)), vec3(4.0));
   w /= (w.x + w.y + w.z);
-  float s = smScratches2D(P.zy) * w.x + smScratches2D(P.xz + 31.0) * w.y + smScratches2D(P.xy + 67.0) * w.z;
+  vec3 sx = smScratches2D(P.zy), sy = smScratches2D(P.xz + 31.0), sz = smScratches2D(P.xy + 67.0);
+  float s = sx.x * w.x + sy.x * w.y + sz.x * w.z;
+  // lift each projection's 2D gradient back to 3D (zy → (0,y,z), xz → (x,0,z), xy → (x,y,0))
+  smGrad = (vec3(0.0, sx.z, sx.y) * w.x + vec3(sy.y, 0.0, sy.z) * w.y + vec3(sz.y, sz.z, 0.0) * w.z) * (1.6 / smScale);
 
   // flaked-off chips with a ragged edge
   float cn = smFbm(P * (2.2 / (0.2 + smChipSize)) + 3.0);
@@ -146,7 +164,6 @@ void smCompute() {
   float ct = 0.74 - smChips * 0.3;
   float aaC = fwidth(cn) + 1e-4;
   float chip = smChips > 0.001 ? smoothstep(ct - aaC, ct + aaC, cn + edgeN) : 0.0;
-  float rim = smChips > 0.001 ? smoothstep(ct - 0.09, ct, cn + edgeN) * (1.0 - smoothstep(ct, ct + 0.04, cn + edgeN)) : 0.0;
 
   // soft worn-through areas
   float wn = smFbm(P * 0.9 + 19.0);
@@ -155,7 +172,7 @@ void smCompute() {
 
   smExpose = clamp(max(max(s, chip), wear * 0.9), 0.0, 1.0);
   // grooves go down, chip edges stand up a touch (paint thickness)
-  smHeight = -s * smDepth - chip * 0.5 * smDepth + rim * 0.4 * smDepth;
+  smHeight = -s * smDepth;
   smStreak = smVnoise(vec3(P.x * 2.0, P.y * 160.0, P.z * 2.0)) * smVnoise(vec3(P.z * 3.0, P.x * 3.0, P.y * 90.0));
 }
 `
@@ -196,7 +213,7 @@ export function createScratchMaterial() {
       .replace("#include <common>", "#include <common>\nvarying vec3 vSmObj;\nvarying vec3 vSmN;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSmObj = position;\nvSmN = normal;")
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\n" + GLSL + HUE_GLSL)
+      .replace("#include <common>", "#include <common>\nuniform mat3 normalMatrix;\n" + GLSL + HUE_GLSL)
       .replace(
         "#include <map_fragment>",
         /* glsl */ `
@@ -218,22 +235,17 @@ export function createScratchMaterial() {
         "#include <normal_fragment_maps>",
         /* glsl */ `#include <normal_fragment_maps>
   {
-    // bump from the procedural height via screen derivatives (Mikkelsen)
-    // the grooves are only a pixel or two wide, so keep the slope gentle: a hint of an edge
-    // that catches the light, never a flipped normal
-    vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
-    float px = max(length(sx), length(sy));
-    float smH = smHeight * px * 0.9;
-    vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
-    float det = dot(sx, r1) * faceDirection;
-    vec3 grad = sign(det) * (dFdx(smH) * r1 + dFdy(smH) * r2);
-    normal = normalize(abs(det) * normal - grad);
+    // analytic groove normal: tilt the normal against the object-space height gradient
+    vec3 smGv = normalMatrix * smGrad;
+    smGv -= dot(smGv, normal) * normal;
+    vec3 smT = smGv * smDepth * 0.008;
+    normal = normalize(normal - smT / max(1.0, length(smT) / 1.2));
   }
 `,
       )
       .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n  material.clearcoat *= 1.0 - smExpose;\n#endif")
   }
-  m.customProgramCacheKey = () => "kk-scratch-1"
+  m.customProgramCacheKey = () => "kk-scratch-2"
   return m
 }
 
