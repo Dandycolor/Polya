@@ -1,7 +1,7 @@
 {
   "name": "polya.json",
   "version": 1,
-  "mode": "dark",
+  "mode": "auto",
   "hue": 0,
   "sat": 0,
   "light": 9,

@@ -1,0 +1,76 @@
+/* Pólya "look": the app-level surface tokens the theme editor tunes.
+   Every surface is the background colour mixed toward black or white, so the whole UI is one
+   family of tints of the ground (Sava's mockup): windows a step darker than the ground, floating
+   bars and controls a step lighter, the active tool darker still. On a light ground the mix
+   directions flip (ink = black, shade = white).
+   The tokens land as CSS variables (--pz-*) on the app root; the Knop windows map their --kn-*
+   colours onto them (components/knop-theme.tsx) and app/polya.css styles bars, tray and tiles. */
+
+import type { CSSProperties } from "react"
+
+export interface PolyaLook {
+  win: number // windows: −100 (toward shade) … +100 (toward ink), % mix with the ground
+  winAlpha: number // window opacity 40…100 %
+  blur: number // backdrop blur behind windows, px
+  bar: number // floating bars, pills, tray: % toward ink
+  ctl: number // controls inside windows (wells, selected tile): % toward ink
+  fill: number // slider fill: % toward ink
+  active: number // the active tool / pressed button: % toward shade
+  border: number // hairline around windows: % toward ink (0 = none)
+  shadow: number // window shadow 0…1
+  round: boolean // round buttons in the top bar (instead of squircles)
+  tileBg: boolean // every library tile on its own plate (off = only the selected one)
+}
+
+export const LOOK_DEFAULT: PolyaLook = {
+  win: -40,
+  winAlpha: 100,
+  blur: 0,
+  bar: 13,
+  ctl: 18,
+  fill: 38,
+  active: 55,
+  border: 0,
+  shadow: 0,
+  round: true,
+  tileBg: false,
+}
+
+export const LOOK_KEY = "polya:look:v1"
+
+export function loadLook(): PolyaLook {
+  try {
+    const s = JSON.parse(localStorage.getItem(LOOK_KEY) ?? "null")
+    return s && typeof s === "object" ? { ...LOOK_DEFAULT, ...s } : LOOK_DEFAULT
+  } catch {
+    return LOOK_DEFAULT
+  }
+}
+
+export function saveLook(l: PolyaLook) {
+  try {
+    localStorage.setItem(LOOK_KEY, JSON.stringify(l))
+  } catch {
+    /* private mode */
+  }
+}
+
+export function lookVars(l: PolyaLook, dark: boolean): CSSProperties {
+  const ink = dark ? "#fff" : "#000"
+  const shade = dark ? "#000" : "#fff"
+  const mix = (a: number) =>
+    a === 0 ? "var(--ground)" : `color-mix(in srgb, var(--ground), ${a < 0 ? shade : ink} ${Math.min(100, Math.abs(a))}%)`
+  const win = mix(l.win)
+  return {
+    "--pz-win-solid": win,
+    "--pz-win": l.winAlpha >= 100 ? win : `color-mix(in srgb, ${win}, transparent ${100 - l.winAlpha}%)`,
+    "--pz-blur": `${l.blur}px`,
+    "--pz-bar": mix(l.bar),
+    "--pz-ctl": mix(l.ctl),
+    "--pz-ctl-hi": mix(l.ctl + 8),
+    "--pz-fill": mix(l.fill),
+    "--pz-active": `color-mix(in srgb, var(--ground), #000 ${dark ? l.active : Math.min(100, l.active + 25)}%)`,
+    "--pz-border": l.border > 0 ? mix(l.border) : "transparent",
+    "--pz-shadow": l.shadow > 0 ? `0 ${Math.round(14 * l.shadow)}px ${Math.round(44 * l.shadow)}px rgba(0,0,0,${(0.4 * l.shadow).toFixed(2)})` : "0 0 0 0 transparent",
+  } as CSSProperties
+}

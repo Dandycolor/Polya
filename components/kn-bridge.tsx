@@ -8,8 +8,8 @@
      with the same props, rendered with the knop/kn controls (label mode, thumb, ticks… from the theme). */
 
 import type { CSSProperties, ReactNode } from "react"
-import { KnopScope, SliderRow, Toggle, Segmented, Row, Caption, ColorPicker, HueRow, themeToVars } from "knop/kn"
-import { usePolyaTheme, usePolyaGround } from "@/components/knop-theme"
+import { KnopScope, SliderRow, Toggle, Segmented, Row, Caption, ColorPicker, HueRow } from "knop/kn"
+import { usePolyaTheme, usePolyaGround, polyaVars } from "@/components/knop-theme"
 
 type WinProps = { className?: string; style?: CSSProperties; [k: string]: unknown }
 
@@ -17,14 +17,16 @@ type WinProps = { className?: string; style?: CSSProperties; [k: string]: unknow
 export function useKnWin() {
   const theme = usePolyaTheme()
   const ground = usePolyaGround()
-  const vars = { ...themeToVars(theme, { ground }), "--fz": String(theme.fontSize / 13) } as CSSProperties
+  const vars = { ...polyaVars(theme, ground), "--fz": String(theme.fontSize / 13) } as CSSProperties
   return <P extends WinProps>(p: P): P => ({ ...p, className: `${p.className ?? ""} kn-bridge`, style: { ...vars, ...(p.style ?? {}) } })
 }
 
 /** Context for kn controls without adding a layout box. */
 function Scope({ children }: { children: ReactNode }) {
+  const theme = usePolyaTheme()
+  const ground = usePolyaGround()
   return (
-    <KnopScope theme={usePolyaTheme()} ground={usePolyaGround()} className="kn-bridge-scope">
+    <KnopScope theme={theme} ground={ground} className="kn-bridge-scope" style={polyaVars(theme, ground)}>
       {children}
     </KnopScope>
   )

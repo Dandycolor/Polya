@@ -535,3 +535,29 @@
           mask-image:radial-gradient(ellipse 640px 440px at var(--wx) var(--wy),rgba(0,0,0,var(--wburst)) 0,rgba(0,0,0,var(--wburst)) 40%,transparent),radial-gradient(circle at var(--wx) var(--wy),#000 0,rgba(0,0,0,.4) calc(var(--wf) * .45),rgba(0,0,0,.12) calc(var(--wf) - 60px),transparent var(--wf)),linear-gradient(to right,#000,#000 50px,rgba(0,0,0,.5) 110px,transparent 190px,transparent calc(100% - 190px),rgba(0,0,0,.5) calc(100% - 110px),#000 calc(100% - 50px),#000),linear-gradient(to bottom,#000,#000 50px,rgba(0,0,0,.5) 110px,transparent 190px,transparent calc(100% - 190px),rgba(0,0,0,.5) calc(100% - 110px),#000 calc(100% - 50px),#000);mask-composite:add,intersect,add}
 .xwave-flares{width:100%;height:100%}
 /* no mix-blend-mode here: it would isolate .xwave and blind the backdrop refraction */
+
+/* ===== Look: one family of ground tints (lib/polya-look.ts → --pz-* on .polya) =====
+   bars, pills and tray a step lighter than the ground, windows a step darker (via --kn-* in the
+   bridged windows), the active tool darker still; flat — no rings or drop shadows */
+.polya .topc .kk-pillgroup,.polya .bgsw.is-open,.polya .topc .light-btn,.polya .bgsw-btn,
+.polya .tray.kk-tray,.polya .tray.kk-tray--dark,.polya .geobar .kk-pillgroup,.polya .geobar .kk-pill:not(.kk-pill--ink){
+  background:var(--pz-bar)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.polya .topc .light-btn.is-on,.polya .bgsw.is-open .bgsw-btn{background:var(--ground-active)!important;color:var(--on-ground-active)!important}
+.polya .tray.kk-tray--dark{--on-ground:var(--paper)}
+/* round top buttons and round pressed buttons inside the pills */
+.polya.pz-round .topc .light-btn,.polya.pz-round .topc .bgsw-btn{border-radius:50%!important}
+.polya .topc .kk-pillgroup .kk-ibtn,.polya .topc .kk-pillgroup .kk-ibtn::before{border-radius:50%!important}
+/* the active tool in the tray: darker than everything, light icon */
+.polya .tray #modes .kk-ibtn.is-on{background:var(--pz-active)!important;color:#fff!important;box-shadow:none!important}
+.polya .tray #modes .kk-ibtn.is-on .kk-icon{color:#fff}
+/* windows: flat, the look decides outline and shadow */
+.polya.kk-block .kk-panel.kn-bridge{box-shadow:inset 0 0 0 1px var(--kn-border),var(--kn-shadow)!important}
+/* primary buttons inside windows sit on the control tint instead of shouting in white */
+.polya.kk-block .kn-bridge .kk-pill--wide{background:var(--pz-ctl);color:var(--kn-text)}
+.polya.kk-block .kn-bridge .kk-pill--wide:hover{background:var(--pz-ctl-hi)}
+/* library tiles: only the selected one sits on a plate (unless the look asks for plates) */
+.polya:not(.pz-tilebg) .kn-bridge .kk-tile{background:transparent!important}
+.polya:not(.pz-tilebg) .kn-bridge .kk-tile:hover{background:color-mix(in srgb,var(--pz-ctl) 60%,transparent)!important}
+.polya .kn-bridge .kk-tile:has(.is-on){background:var(--pz-ctl)!important;box-shadow:none!important}
+.polya .lookbar{width:round(calc(320px * var(--fz,1)),1px)}
+.polya .kn-bridge .kk-tile .kk-swatch.is-on{box-shadow:none!important}

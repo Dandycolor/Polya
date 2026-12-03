@@ -13,8 +13,9 @@ import { InflateCanvas } from "@/components/inflate-canvas"
 import { Icon, IconButton, Range, Field, Switch, SwitchRow, ColorField, Segmented, PanelHead, Caption, Tile, IconWeightContext } from "knop/kk"
 import { LightRig } from "@/components/light-rig"
 import { usePanelDrag } from "knop/drag"
-import { Panel, Row, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
-import { KnScope, useSetPolyaGround } from "@/components/knop-theme"
+import { Panel, Row, Folder, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
+import { KnScope, useSetPolyaGround, PolyaThemeStudio } from "@/components/knop-theme"
+import { LOOK_DEFAULT, loadLook, saveLook, lookVars, type PolyaLook } from "@/lib/polya-look"
 import { BgSwitch, BG_SWATCHES } from "@/components/bg-switch"
 import { ExportWave, type ExportWaveHandle } from "@/components/export-wave"
 import { useKnWin, BColorField, BField, BRange, BSwitch, BSwitchRow, BSegmented } from "@/components/kn-bridge"
@@ -942,6 +943,17 @@ export default function MaterialTool() {
     selectedPreset === "custom" ? "custom" : "pbr"
   )
   const waveRef = useRef<ExportWaveHandle>(null)
+  // app look (surface tints) — tuned in the Look window, kept in this browser
+  const [look, setLook] = useState<PolyaLook>(LOOK_DEFAULT)
+  const lookLoaded = useRef(false)
+  useEffect(() => {
+    setLook(loadLook())
+    lookLoaded.current = true
+  }, [])
+  useEffect(() => {
+    if (lookLoaded.current) saveLook(look)
+  }, [look])
+  const setLk = (u: Partial<PolyaLook>) => setLook((p) => ({ ...p, ...u }))
   const [backgroundColor, setBackgroundColor] = useState(BG_SWATCHES[0].hex) // near-black #171717
   const [showGrid, setShowGrid] = useState(false)
   // Camera & post (post effects: placeholder tab for now)
@@ -1662,9 +1674,9 @@ export default function MaterialTool() {
   return (
     <IconWeightContext.Provider value={theme.iconWeight}>
       <div
-        className={`wrap polya kk-theme ${tv.dark ? "kk-ground-dark" : ""} kk-block ${theme.caps ? "caps" : ""}`}
+        className={`wrap polya kk-theme ${tv.dark ? "kk-ground-dark" : ""} kk-block ${theme.caps ? "caps" : ""} ${look.round ? "pz-round" : ""} ${look.tileBg ? "pz-tilebg" : ""}`}
         ref={rootRef}
-        style={tv.vars as React.CSSProperties}
+        style={{ ...(tv.vars as React.CSSProperties), ...lookVars(look, tv.dark) }}
       >
         <ExportWave ref={waveRef} dark={tv.dark} />
         <div className={stageClass}>
@@ -1754,7 +1766,7 @@ export default function MaterialTool() {
             >
               <Icon name="speaker" />
             </button>
-            <IconButton variant="ground" icon="sliders" label="Theme" on={panel === "theme"} onClick={() => togglePanel("theme")} />
+            <IconButton variant="ground" icon="sliders" label="Look" on={panel === "theme"} onClick={() => togglePanel("theme")} />
             <button
               type="button"
               className="kk-pill kk-pill--ink"
@@ -2721,160 +2733,47 @@ export default function MaterialTool() {
           )}
 
           {panel === "theme" && (
-            <div {...win("theme", "kk-panel tunerbar enter")} aria-label="Theme">
-              <PanelHead eyebrow="Theme · Knopika">
-                <IconButton
-                  size="sm"
-                  icon="undo"
-                  label="Reset theme"
-                  onClick={() => {
-                    setTheme(THEME_DEFAULT)
-                    setBackgroundColor(BG_SWATCHES[0].hex)
-                    setTStatus("Theme reset to the base style.")
-                    setTOut(null)
-                  }}
-                />
-                <IconButton size="sm" icon="close" label="Close theme" onClick={() => setPanel("material")} />
-              </PanelHead>
-
-              <div className="tprev" aria-hidden="true">
-                <button type="button" className="kk-play" tabIndex={-1}>
-                  <Icon name="play" />
-                </button>
-                <button type="button" className="kk-spark" tabIndex={-1}>
-                  <Icon name="sun" />
-                </button>
-                <span className="kk-pillgroup">
-                  <Icon name="minus" />
-                  100%
-                  <Icon name="plus" />
-                </span>
-                <span className="kk-ibtn kk-ibtn--ground is-on">
-                  <Icon name="grid" />
-                </span>
-                <label className="kk-pillgroup" style={{ width: 170 }}>
-                  <Icon name="speaker" />
-                  <Range ink label="Example slider" value={tDemo} min={0} max={100} onChange={setTDemo} />
-                </label>
-              </div>
-
-              <div className="kk-card">
-                <span className="tlabel">GROUND &amp; PANELS</span>
-                <div className="tgrounds">
-                  {GROUNDS.map((g) => (
-                    <button
-                      key={g.hex}
-                      type="button"
-                      className={`bgdot ${backgroundColor.toLowerCase() === g.hex ? "is-on" : ""}`}
-                      style={{ ["--c" as string]: g.hex }}
-                      aria-label={g.name}
-                      title={g.name}
-                      onClick={() => setBackgroundColor(g.hex)}
-                    />
-                  ))}
-                </div>
-                <BColorField label="Ground" value={backgroundColor} onChange={setBackgroundColor} />
-                <Segmented
-                  value={theme.tint ? "1" : "0"}
-                  onChange={(v) => setT("tint", v === "1")}
-                  options={[
-                    { v: "1", label: "Ground tint" },
-                    { v: "0", label: "Black" },
-                  ]}
-                />
-                <Field icon="drop" label="Panel depth" value={theme.depth} min={60} max={100} step={1} format={(v) => (v / 100).toFixed(2)} onChange={(v) => setT("depth", v)} />
-                <Field icon="circle" label="Window outline" value={theme.edge} min={0} max={100} step={5} format={(v) => (v ? `${v}%` : "none")} onChange={(v) => setT("edge", v)} />
-              </div>
-
-              {(
-                [
-                  ["radius", "RADII"],
-                  ["size", "SIZES"],
-                  ["space", "SPACING"],
-                  ["icon", "ICONS"],
-                ] as const
-              ).map(([group, title]) => (
-                <div className="kk-card" key={group}>
-                  <span className="tlabel">{title}</span>
-                  {TUNER_ROWS[group].map((r) => (
-                    <Field
-                      key={r.k}
-                      icon={r.icon}
-                      label={r.label}
-                      value={theme[r.k] as number}
-                      min={r.min}
-                      max={r.max}
-                      step={r.step}
-                      format={(v) => (r.k === "iconWeight" ? WEIGHTS[v] : fmtRow(r, v))}
-                      onChange={(v) => setT(r.k, (r.k === "radiusPill" && v >= 41 ? 999 : v) as never)}
-                    />
-                  ))}
-                </div>
-              ))}
-
-              <div className="kk-card">
-                <span className="tlabel">FONTS</span>
-                <label className="kk-select">
-                  <select value={theme.display} aria-label="Display font" onChange={(e) => setT("display", e.target.value)}>
-                    {Object.keys(FONTS_DISPLAY).map((n) => (
-                      <option key={n} value={n}>
-                        Display · {n}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chevron" />
-                </label>
-                <label className="kk-select">
-                  <select
-                    value={theme.ui}
-                    aria-label="Interface font"
-                    onChange={(e) => {
-                      const v = e.target.value
-                      setTheme((t) => ({ ...t, ui: v, caps: v === "F5.6" ? true : t.caps }))
-                    }}
-                  >
-                    {Object.keys(FONTS_UI).map((n) => (
-                      <option key={n} value={n}>
-                        Interface · {n}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chevron" />
-                </label>
-                <Segmented
-                  value={theme.caps ? "1" : "0"}
-                  onChange={(v) => setT("caps", v === "1")}
-                  options={[
-                    { v: "0", label: "As written" },
-                    { v: "1", label: "CAPS" },
-                  ]}
-                />
-                <Field icon="width" label="Caps tracking" value={theme.track} min={0} max={16} step={1} format={(v) => `${(v / 100).toFixed(2)}em`} onChange={(v) => setT("track", v)} />
-              </div>
-
-              <div className="kk-card">
-                <span className="tlabel">EXPORT</span>
-                <div className="kk-row" style={{ gap: 6, flexWrap: "wrap" }}>
-                  <button type="button" className="kk-pill" onClick={() => copyOut(exportCss(backgroundColor, theme), "CSS variables copied.")}>
-                    <Icon name="copy" />
-                    CSS
-                  </button>
-                  <button type="button" className="kk-pill" onClick={() => copyOut(exportJson(backgroundColor, theme, WEIGHTS), "tokens.json copied.")}>
-                    <Icon name="copy" />
-                    tokens.json
-                  </button>
-                </div>
-                {tOut !== null && <textarea className="tout" readOnly value={tOut} aria-label="Export" ref={tOutRef} />}
-                <p className="tstatus">{tStatus}</p>
-              </div>
-              <div className="kk-card">
-                <span className="tlabel">WINDOWS</span>
-                <p className="hint2">Drag windows by their header. Material settings and the Shape panel snap back to their place when dropped near it.</p>
-                <button type="button" className="kk-pill" disabled={!drag.anyMoved} onClick={() => drag.reset()}>
-                  <Icon name="undo" />
-                  Reset window positions
-                </button>
-              </div>
+            <div {...knWin(win("theme", "kk-panel tunerbar lookbar enter knwin"))} aria-label="Look and theme">
+              <KnScope className="kn-bridge-scope">
+                <Panel
+                  headClassName="phead"
+                  title="Look"
+                  onClose={() => setPanel("material")}
+                  actions={
+                    <button type="button" className="kn-ghost-btn" aria-label="Reset look" title="Reset look" onClick={() => setLook({ ...LOOK_DEFAULT })}>
+                      {KnIcons.reset}
+                    </button>
+                  }
+                >
+                  <Folder title="Surfaces" onReset={() => setLook({ ...LOOK_DEFAULT })}>
+                    <KnCaption>Every surface is the background colour, a step darker or lighter — one family of tints.</KnCaption>
+                    <SliderRow label="Windows" hint="− darker than the background · + lighter" value={look.win} min={-90} max={60} step={1} onChange={(v) => setLk({ win: v })} />
+                    <SliderRow label="Window opacity" value={look.winAlpha} min={40} max={100} step={1} format={(v) => `${Math.round(v)}%`} onChange={(v) => setLk({ winAlpha: v })} />
+                    {look.winAlpha < 100 && <SliderRow label="Glass blur" value={look.blur} min={0} max={60} step={1} format={(v) => `${Math.round(v)}px`} onChange={(v) => setLk({ blur: v })} />}
+                    <SliderRow label="Bars & pills" hint="Top bar, tray, shape pill" value={look.bar} min={0} max={50} step={1} onChange={(v) => setLk({ bar: v })} />
+                    <SliderRow label="Controls" hint="Sliders, fields, selected tile" value={look.ctl} min={0} max={50} step={1} onChange={(v) => setLk({ ctl: v })} />
+                    <SliderRow label="Slider fill" value={look.fill} min={0} max={80} step={1} onChange={(v) => setLk({ fill: v })} />
+                    <SliderRow label="Active tool" hint="Selected tool in the tray" value={look.active} min={0} max={90} step={1} onChange={(v) => setLk({ active: v })} />
+                    <SliderRow label="Window outline" value={look.border} min={0} max={30} step={1} onChange={(v) => setLk({ border: v })} />
+                    <SliderRow label="Window shadow" value={look.shadow} min={0} max={1} step={0.01} onChange={(v) => setLk({ shadow: v })} />
+                    <Row label="Round top buttons">
+                      <Toggle value={look.round} onChange={(v) => setLk({ round: v })} label="Round top buttons" />
+                    </Row>
+                    <Row label="Plates under tiles" hint="Off: only the selected tile sits on a plate">
+                      <Toggle value={look.tileBg} onChange={(v) => setLk({ tileBg: v })} label="Plates under tiles" />
+                    </Row>
+                  </Folder>
+                  <Folder title="Windows" defaultOpen={false}>
+                    <KnCaption>Drag windows by their header. Material settings and the Shape panel snap back when dropped near their place.</KnCaption>
+                    <button type="button" className="kn-btn is-ghost" disabled={!drag.anyMoved} onClick={() => drag.reset()}>
+                      Reset window positions
+                    </button>
+                  </Folder>
+                  <Divider />
+                  <SectionLabel>Type, shape & controls</SectionLabel>
+                  <PolyaThemeStudio />
+                </Panel>
+              </KnScope>
             </div>
           )}
 

@@ -36,7 +36,7 @@ product shot and export it — no install, everything runs in WebGL.
 PNG (transparent background) · GLB · STL · OBJ.
 
 ### UI
-Built on the **[Knopika](https://github.com/Dandycolor/Knop)** design system (a separate package): draggable windows that snap back to their dock, a theme tuner (tokens export as CSS / JSON), dot-grid backgrounds and UI sounds.
+Built on the **[Knopika](https://github.com/Dandycolor/Knop)** design system (a separate package). One family of surfaces: every bar, window and control is the background colour a step lighter or darker. The **Look** window (sliders button) tunes those surfaces and the Knop theme (type, shape, controls) live, saved in the browser. Draggable windows that snap back to their dock, dot-grid backgrounds, UI sounds.
 
 ### Panel theme (Knop panels kit)
 Panels being moved to the new **Knop panels** kit (`knop/kn`, first one: Camera & post) take their theme from
