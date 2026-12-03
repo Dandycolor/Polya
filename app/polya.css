@@ -519,28 +519,14 @@
 .polya .topc:has([data-kn-popover]){z-index:40}
 .polya .topc [data-kn-popover]{background:var(--kn-panel-solid,#1f1f1f)!important}
 
-/* ===== export wave: iridescent ring from the Export button + rainbow rim around the window ===== */
-.xwave{position:fixed;inset:0;pointer-events:none;z-index:100;display:none;
-  --wx:50%;--wy:50%;--wr:0px;--ww:80px;--wa:0;--wrim:0;--wrot:0deg;
-  --wspec:#ff4fd8,#ff9f43,#ffe66b,#6bffb8,#4fc3ff,#8b6bff,#ff4fd8}
+/* ===== export wave: iridescent flares running along the window edges from the Export button ===== */
+.xwave{position:fixed;inset:0;pointer-events:none;z-index:100;display:none;--wx:100%;--wy:0px;--wf:0px;--wrim:0}
 .xwave[data-on]{display:block}
 .xwave > *{position:absolute;inset:0}
-.xwave-lens,.xwave-ring{
-  -webkit-mask-image:radial-gradient(circle at var(--wx) var(--wy),transparent calc(var(--wr) - var(--ww)),#000 calc(var(--wr) - var(--ww) * .3),#000 calc(var(--wr) - var(--ww) * .12),transparent var(--wr));
-          mask-image:radial-gradient(circle at var(--wx) var(--wy),transparent calc(var(--wr) - var(--ww)),#000 calc(var(--wr) - var(--ww) * .3),#000 calc(var(--wr) - var(--ww) * .12),transparent var(--wr))}
-.xwave-lens{-webkit-backdrop-filter:blur(5px) saturate(1.9) brightness(1.12);backdrop-filter:url(#xwave-ring-refract) blur(3px) saturate(1.9) brightness(1.12);opacity:var(--wa)}
-.xwave-ring{opacity:calc(var(--wa) * .7);
-  /* a rainbow across the band (violet inside → red at the front, white-hot leading edge), hue-drifting */
-  background:radial-gradient(circle at var(--wx) var(--wy),transparent calc(var(--wr) - var(--ww)),#9d7bff calc(var(--wr) - var(--ww) * .82),#6cc8ff calc(var(--wr) - var(--ww) * .64),#7dffd0 calc(var(--wr) - var(--ww) * .47),#fff08a calc(var(--wr) - var(--ww) * .32),#ffb070 calc(var(--wr) - var(--ww) * .19),#ff7ad9 calc(var(--wr) - var(--ww) * .1),rgba(255,255,255,.9) calc(var(--wr) - var(--ww) * .03),transparent var(--wr));
-  filter:blur(12px) hue-rotate(var(--wrot))}
 .xwave > .xwave-defs{inset:auto;width:0;height:0;overflow:hidden}
-/* edge refraction: the content near the window edges wobbles like glass under the flares */
-.xwave-refract{opacity:var(--wrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:url(#xwave-rim-refract) blur(1.2px) saturate(1.5);
-  -webkit-mask-image:linear-gradient(to right,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000);
-  -webkit-mask-composite:source-over;
-          mask-image:linear-gradient(to right,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000);
-          mask-composite:add}
+/* the content near the edges wobbles like glass where the flares have passed (strong at the button) */
+.xwave-refract{opacity:var(--wrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:url(#xwave-rim-refract) blur(1px) saturate(1.5);
+  -webkit-mask-image:radial-gradient(circle at var(--wx) var(--wy),#000 0,rgba(0,0,0,.35) calc(var(--wf) - 80px),transparent var(--wf)),linear-gradient(to right,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000);-webkit-mask-composite:source-in,source-over;
+          mask-image:radial-gradient(circle at var(--wx) var(--wy),#000 0,rgba(0,0,0,.35) calc(var(--wf) - 80px),transparent var(--wf)),linear-gradient(to right,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,.45) 30px,transparent 110px,transparent calc(100% - 110px),rgba(0,0,0,.45) calc(100% - 30px),#000);mask-composite:intersect,add}
 .xwave-flares{width:100%;height:100%}
 /* no mix-blend-mode here: it would isolate .xwave and blind the backdrop refraction */
-.xwave.is-dark .xwave-ring{opacity:var(--wa)}
-.xwave-sparks{width:100%;height:100%}
