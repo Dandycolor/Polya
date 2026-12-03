@@ -1,17 +1,19 @@
 "use client"
 
-/* Export wave: an iridescent flare starts at the Export button and runs along the window edges in
-   both directions (along the top and down the right side) until both fronts meet in the opposite
-   corner — strong at the button, weaker the further it travels — then fades.
+/* Export wave: a strong iridescent flash blooms at the Export button, then runs off along the window
+   edges in both directions (along the top and down the right side), quickly losing strength and
+   height, and dies out in the opposite corner.
    Two click-through layers driven from one rAF loop:
-   - flares: a small WebGL shader. For every pixel: the nearest edge, the position along the window
-     perimeter and the distance from the button measured along it. The lit part is what the two
-     fronts have already passed (a bright head at each front), its width and brightness ride two
-     noise fields, so it licks along the frame in uneven tongues; pastel iridescence drifts.
-   - refract: the content near the edges is bent like glass (SVG displacement in backdrop-filter),
-     masked to the edge band and to a disc growing from the button with the fronts.
+   - flares: a small WebGL shader. The burst is a big soft flare round the button; along the frame,
+     for every pixel the position along the perimeter and the distance from the button measured
+     along it — the lit part is what the two fronts have passed (bright head at each front), its
+     width and brightness ride two noise fields (uneven tongues) and fall off fast with distance.
+     The four edge terms are blended so corners turn without a seam.
+   - refract: frosted glass with dispersion over the content — backdrop blur + saturation and an
+     SVG displacement that bends R, G and B a little differently; masked to a hot spot round the
+     button (the burst) plus the edge band inside a disc growing with the fronts.
    Rendered into <body> with no mix-blend-mode — both would isolate the layer and blind the
-   backdrop refraction. Backdrop url() filters are Chromium-only; elsewhere it's a light blur.
+   backdrop refraction. Backdrop url() filters are Chromium-only; elsewhere: blur only.
    prefers-reduced-motion: a short, still rim flash. */
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react"
@@ -19,15 +21,15 @@ import { createPortal } from "react-dom"
 
 export type ExportWaveHandle = { play: (x: number, y: number) => void }
 
-const DUR = 3300 // ms, whole effect
-const TRAVEL = 1900 // ms, fronts from the button to the far corner
+const DUR = 2600 // ms, whole effect
+const TRAVEL = 1150 // ms, fronts from the button to the far corner
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const smooth = (a: number, b: number, t: number) => {
   const x = clamp((t - a) / (b - a))
   return x * x * (3 - 2 * x)
 }
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 1.5)
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 2.6)
 
 const FLARE_FS = /* glsl */ `
 precision highp float;
@@ -39,6 +41,8 @@ uniform float uSeed;
 uniform float uS0;      // button position along the perimeter (CSS px)
 uniform float uFront;   // how far the fronts have run (CSS px along the perimeter)
 uniform float uReach;   // longest distance along the perimeter from the button
+uniform vec2 uOrigin;   // the button (CSS px)
+uniform float uBurst;   // the flash at the button 0…1
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -69,20 +73,25 @@ void main() {
     // passed by a front, a bright head right at the front, weaker the further from the button
     float passed = 1.0 - smoothstep(uFront - 160.0, uFront + 10.0, ds);
     float head = exp(-pow((ds - uFront) / 90.0, 2.0)) * step(uFront, uReach + 200.0);
-    float decay = mix(1.0, 0.22, smoothstep(0.0, 1.0, k));
+    // loses strength and height fast on the way: most of it is spent near the button
+    float decay = mix(1.0, 0.1, pow(smoothstep(0.0, 1.0, k), 0.55));
     // uneven tongues travelling along the frame
     float u = s / P;
     float n = fbm(vec2(u * 26.0 - uT * 0.9, uT * 0.7 + uSeed));
     float m = fbm(vec2(u * 61.0 + uT * 1.6, uT * 1.3 + uSeed * 3.1));
     float tongue = smoothstep(0.32, 0.8, n);
-    strength += w * (passed * (0.35 + 0.9 * tongue) + head * 1.3) * decay;
-    width += w * ((6.0 + 64.0 * tongue * (0.55 + 0.6 * m)) * (0.55 + 0.6 * decay) + head * 40.0 * decay);
+    strength += w * (passed * (0.3 + 0.9 * tongue) + head * 1.1) * decay;
+    width += w * ((5.0 + 150.0 * tongue * (0.55 + 0.6 * m)) * decay * decay + head * 50.0 * decay * decay + 4.0);
     hue += w * (u * 2.0 + n * 0.6);
     headSum += w * head;
   }
   float glow = exp(-d / max(width, 1.0)) * strength + exp(-d / 4.0) * strength * 0.5;
+  // the burst: a big soft flare blooming at the button, hugging the edge it sits on
+  float bd = length((p - uOrigin) * vec2(1.0, 1.25));
+  float burst = uBurst * exp(-bd / (90.0 + 170.0 * uBurst)) * (0.6 + 0.4 * exp(-d / 120.0));
+  glow += burst * 1.2;
   vec3 col = 0.68 + 0.32 * cos(6.28318 * (hue + uT * 0.15 + vec3(0.0, 0.33, 0.67)));
-  col = mix(col, vec3(1.0), exp(-d / 4.0) * 0.6 + headSum * 0.25);
+  col = mix(col, vec3(1.0), exp(-d / 4.0) * 0.6 + headSum * 0.25 + burst * 0.35);
   float a = clamp(glow * uA, 0.0, 1.0);
   gl_FragColor = vec4(col * a, a);
 }
@@ -106,9 +115,9 @@ function makeFlares(cv: HTMLCanvasElement) {
   gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   const loc = gl.getAttribLocation(pr, "a")
-  const U = Object.fromEntries(["uRes", "uDpr", "uT", "uA", "uSeed", "uS0", "uFront", "uReach"].map((n) => [n, gl.getUniformLocation(pr, n)]))
+  const U = Object.fromEntries(["uRes", "uDpr", "uT", "uA", "uSeed", "uS0", "uFront", "uReach", "uOrigin", "uBurst"].map((n) => [n, gl.getUniformLocation(pr, n)]))
   return {
-    draw(o: { W: number; H: number; dpr: number; t: number; a: number; seed: number; s0: number; front: number; reach: number }) {
+    draw(o: { W: number; H: number; dpr: number; t: number; a: number; seed: number; s0: number; front: number; reach: number; ox?: number; oy?: number; burst?: number }) {
       gl.viewport(0, 0, cv.width, cv.height)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -125,6 +134,8 @@ function makeFlares(cv: HTMLCanvasElement) {
       gl.uniform1f(U.uS0, o.s0)
       gl.uniform1f(U.uFront, o.front)
       gl.uniform1f(U.uReach, o.reach)
+      gl.uniform2f(U.uOrigin, o.ox ?? 0, o.oy ?? 0)
+      gl.uniform1f(U.uBurst, o.burst ?? 0)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
   }
@@ -146,7 +157,9 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
   const root = useRef<HTMLDivElement>(null)
   const flareCv = useRef<HTMLCanvasElement>(null)
   const flares = useRef<ReturnType<typeof makeFlares> | undefined>(undefined)
-  const dispRim = useRef<SVGFEDisplacementMapElement>(null)
+  const dispR = useRef<SVGFEDisplacementMapElement>(null)
+  const dispG = useRef<SVGFEDisplacementMapElement>(null)
+  const dispB = useRef<SVGFEDisplacementMapElement>(null)
   const turbRim = useRef<SVGFETurbulenceElement>(null)
   const raf = useRef(0)
 
@@ -179,12 +192,19 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
         const t = ms / DUR
         const tr = reduce ? 1 : easeOut(clamp(ms / TRAVEL))
         const front = tr * (reach + 220)
-        const fade = (reduce ? smooth(0, 0.08, t) : smooth(0, 0.04, t)) * (1 - smooth(0.6, 1, t))
+        const fade = (reduce ? smooth(0, 0.08, t) : smooth(0, 0.03, t)) * (1 - smooth(0.5, 1, t))
+        // the flash at the button: blooms in ~150ms, then dies down as the fronts run off
+        const burst = reduce ? 0 : smooth(0, 0.06, t) * (1 - smooth(0.12, 0.6, t))
         el.style.setProperty("--wrim", fade.toFixed(3))
+        el.style.setProperty("--wburst", burst.toFixed(3))
         el.style.setProperty("--wf", `${(tr * (far + 200)).toFixed(1)}px`)
-        dispRim.current?.setAttribute("scale", (fade * 30).toFixed(1))
+        el.style.setProperty("--wblur", `${(2 + 9 * Math.max(burst, fade * 0.5)).toFixed(1)}px`)
+        const sc = fade * 26 + burst * 40
+        dispR.current?.setAttribute("scale", (sc * 1.25).toFixed(1))
+        dispG.current?.setAttribute("scale", sc.toFixed(1))
+        dispB.current?.setAttribute("scale", (sc * 0.75).toFixed(1))
         turbRim.current?.setAttribute("baseFrequency", `${(0.016 + 0.005 * Math.sin(ms * 0.0021)).toFixed(5)} ${(0.022 + 0.006 * Math.cos(ms * 0.0017)).toFixed(5)}`)
-        flares.current?.draw({ W, H, dpr, t: ms / 1000, a: fade, seed, s0, front, reach })
+        flares.current?.draw({ W, H, dpr, t: ms / 1000, a: fade, seed, s0, front, reach, ox: x, oy: y, burst })
         if (ms < DUR) raf.current = requestAnimationFrame(frame)
         else {
           delete el.dataset.on
@@ -200,8 +220,16 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
     <div ref={root} className={`xwave ${dark ? "is-dark" : ""}`} aria-hidden="true">
       <svg className="xwave-defs" width="0" height="0" aria-hidden="true">
         <filter id="xwave-rim-refract" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          {/* glass with dispersion: each colour channel is bent a little differently, then recombined */}
           <feTurbulence ref={turbRim} type="fractalNoise" baseFrequency="0.016 0.022" numOctaves="2" seed="9" result="n" />
-          <feDisplacementMap ref={dispRim} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
+          <feDisplacementMap ref={dispR} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="dr" />
+          <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feDisplacementMap ref={dispG} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="dg" />
+          <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+          <feDisplacementMap ref={dispB} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="db" />
+          <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+          <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
+          <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" />
         </filter>
       </svg>
       <div className="xwave-refract" />
