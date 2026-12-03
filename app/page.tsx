@@ -241,6 +241,16 @@ const CUSTOM_TEXTURES = {
   ],
 }
 
+/* rendered sphere previews for the library tiles (falls back to the colour texture) */
+const PREVIEW = (n: string) => `/images/previews/${n}.webp`
+const PRESET_PREVIEWS: Record<string, string> = {
+  plastic: PREVIEW("plastic"),
+  paint: PREVIEW("paint"),
+  goldenMetal: PREVIEW("golden-metal"),
+  silverSteel: PREVIEW("silver-steel"),
+  glazedTerracotta: PREVIEW("glazed-terracotta"),
+}
+
 const MATERIAL_PRESETS = {
   plastic: {
     name: "Scratched Plastic",
@@ -1590,7 +1600,7 @@ export default function MaterialTool() {
     return {
       title: presetName,
       desc: isGlass ? "Transmissive glass — refraction, attenuation and iridescence." : "PBR texture set with colour, normal and roughness maps.",
-      thumb: p?.baseColor ? `center / cover url("${p.baseColor}")` : GLASS_THUMB,
+      thumb: PRESET_PREVIEWS[selectedPreset] ? `center / cover url("${PRESET_PREVIEWS[selectedPreset]}")` : p?.baseColor ? `center / cover url("${p.baseColor}")` : GLASS_THUMB,
     }
   })()
   const MAT_TABS = [
@@ -1906,14 +1916,14 @@ export default function MaterialTool() {
                   {Object.entries(MATERIAL_PRESETS).map(([key, preset]) => (
                     <Fragment key={key}>
                       {key === "dirtyGlass" ? (
-                        <Tile round color={candyThumb([candy.c1, candy.c2, candy.c3])} title="Candy" on={procPick === "candy"} onClick={() => pickMaterial(() => setProcPick("candy"))} />
+                        <Tile round image={PREVIEW("candy")} color={candyThumb([candy.c1, candy.c2, candy.c3])} title="Candy" on={procPick === "candy"} onClick={() => pickMaterial(() => setProcPick("candy"))} />
                       ) : key === "terrazzo" ? (
-                        <Tile round color={terrazzoThumb(terrazzo.base, [terrazzo.c1, terrazzo.c2, terrazzo.c3, terrazzo.c4])} title="Terrazzo" on={procPick === "terrazzo"} onClick={() => pickMaterial(() => setProcPick("terrazzo"))} />
+                        <Tile round image={PREVIEW("terrazzo")} color={terrazzoThumb(terrazzo.base, [terrazzo.c1, terrazzo.c2, terrazzo.c3, terrazzo.c4])} title="Terrazzo" on={procPick === "terrazzo"} onClick={() => pickMaterial(() => setProcPick("terrazzo"))} />
                       ) : (
-                        <Tile round image={preset.baseColor || undefined} color={GLASS_THUMB} title={preset.name} on={!procPick && selectedPreset === key} onClick={() => pickMaterial(() => { setProcPick(""); handlePresetChange(key) })} />
+                        <Tile round image={PRESET_PREVIEWS[key] || preset.baseColor || undefined} color={GLASS_THUMB} title={preset.name} on={!procPick && selectedPreset === key} onClick={() => pickMaterial(() => { setProcPick(""); handlePresetChange(key) })} />
                       )}
                       {key === "dirtyGlass" && (
-                        <Tile round color={tortoiseThumb([tortoise.c0, tortoise.c1, tortoise.c2, tortoise.c3])} title="Tortoiseshell" on={tsPicked} onClick={() => pickMaterial(() => setProcPick("tortoise"))} />
+                        <Tile round image={PREVIEW("tortoise")} color={tortoiseThumb([tortoise.c0, tortoise.c1, tortoise.c2, tortoise.c3])} title="Tortoiseshell" on={tsPicked} onClick={() => pickMaterial(() => setProcPick("tortoise"))} />
                       )}
                     </Fragment>
                   ))}
