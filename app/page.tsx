@@ -15,6 +15,7 @@ import { LightRig } from "@/components/light-rig"
 import { usePanelDrag } from "knop/drag"
 import { Panel, Row, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
 import { KnScope, useSetPolyaGround } from "@/components/knop-theme"
+import { BgSwitch, BG_SWATCHES } from "@/components/bg-switch"
 import { useKnWin, BColorField, BField, BRange, BSwitch, BSwitchRow, BSegmented } from "@/components/kn-bridge"
 import { OrbitRig, RotatePanel } from "@/components/orbit-rig"
 import { THEME_DEFAULT, GROUND_DEFAULT, GROUNDS, TUNER_ROWS, FONTS_DISPLAY, FONTS_UI, fmtRow, themeVars, exportCss, exportJson, type KnopikaTheme } from "knop/theme"
@@ -939,7 +940,7 @@ export default function MaterialTool() {
   const [materialTypeTab, setMaterialTypeTab] = useState<"pbr" | "custom" | "gradient" | "matcap" | "layered">(
     selectedPreset === "custom" ? "custom" : "pbr"
   )
-  const [backgroundColor, setBackgroundColor] = useState(GROUND_DEFAULT) // Knopika Block on near-black
+  const [backgroundColor, setBackgroundColor] = useState(BG_SWATCHES[0].hex) // near-black #171717
   const [showGrid, setShowGrid] = useState(false)
   // Camera & post (post effects: placeholder tab for now)
   const [cam, setCam] = useState<CameraSettings>({ ...CAMERA_DEFAULT })
@@ -1723,29 +1724,7 @@ export default function MaterialTool() {
               <Icon name="orbit" />
               <span className="tip">Rotate</span>
             </button>
-            <div className="kk-pillgroup" aria-label="Background">
-              <Icon name="image" />
-              <div className="kk-row" style={{ gap: 7 }}>
-                {GROUNDS.slice(0, 5).map((g) => (
-                  <button
-                    key={g.hex}
-                    type="button"
-                    className={`bgdot ${backgroundColor.toLowerCase() === g.hex ? "is-on" : ""}`}
-                    style={{ ["--c" as string]: g.hex }}
-                    aria-label={`Background: ${g.name}`}
-                    title={g.name}
-                    onClick={() => setBackgroundColor(g.hex)}
-                  />
-                ))}
-                <label
-                  className={`bgdot bgpick ${GROUNDS.slice(0, 5).some((g) => g.hex === backgroundColor.toLowerCase()) ? "" : "is-on"}`}
-                  style={{ ["--c" as string]: "conic-gradient(#f33,#fb3,#3c9,#3bf,#c4e,#f33)" }}
-                  title="Custom colour"
-                >
-                  <input type="color" value={backgroundColor} aria-label="Custom background colour" onChange={(e) => setBackgroundColor(e.target.value)} />
-                </label>
-              </div>
-            </div>
+            <BgSwitch value={backgroundColor} onChange={setBackgroundColor} />
             <div className="kk-pillgroup" style={{ padding: "0 6px" }}>
               <IconButton variant="ground" icon="dots" label="Dot grid" on={showDots} pressed={showDots} onClick={() => setShowDots(!showDots)} />
               <IconButton variant="ground" icon="camera" label="Camera & post" on={panel === "camera"} pressed={panel === "camera"} onClick={() => togglePanel("camera")} />
@@ -2737,7 +2716,7 @@ export default function MaterialTool() {
                   label="Reset theme"
                   onClick={() => {
                     setTheme(THEME_DEFAULT)
-                    setBackgroundColor(GROUNDS[0].hex)
+                    setBackgroundColor(BG_SWATCHES[0].hex)
                     setTStatus("Theme reset to the base style.")
                     setTOut(null)
                   }}
@@ -2780,13 +2759,6 @@ export default function MaterialTool() {
                       onClick={() => setBackgroundColor(g.hex)}
                     />
                   ))}
-                  <label
-                    className={`bgdot bgpick ${GROUNDS.some((g) => g.hex === backgroundColor.toLowerCase()) ? "" : "is-on"}`}
-                    style={{ ["--c" as string]: "conic-gradient(#f33,#fb3,#3c9,#3bf,#c4e,#f33)" }}
-                    title="Custom colour"
-                  >
-                    <input type="color" value={backgroundColor} aria-label="Custom ground colour" onChange={(e) => setBackgroundColor(e.target.value)} />
-                  </label>
                 </div>
                 <BColorField label="Ground" value={backgroundColor} onChange={setBackgroundColor} />
                 <Segmented
