@@ -157,9 +157,10 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
   const root = useRef<HTMLDivElement>(null)
   const flareCv = useRef<HTMLCanvasElement>(null)
   const flares = useRef<ReturnType<typeof makeFlares> | undefined>(undefined)
-  const dispR = useRef<SVGFEDisplacementMapElement>(null)
   const dispG = useRef<SVGFEDisplacementMapElement>(null)
-  const dispB = useRef<SVGFEDisplacementMapElement>(null)
+  const offR = useRef<SVGFEOffsetElement>(null)
+  const offB = useRef<SVGFEOffsetElement>(null)
+  const smear = useRef<SVGFEGaussianBlurElement>(null)
   const turbRim = useRef<SVGFETurbulenceElement>(null)
   const raf = useRef(0)
 
@@ -198,13 +199,18 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
         el.style.setProperty("--wrim", fade.toFixed(3))
         el.style.setProperty("--wburst", burst.toFixed(3))
         el.style.setProperty("--wf", `${(tr * (far + 200)).toFixed(1)}px`)
-        const blurPx = 4 + 22 * Math.max(burst, fade * 0.55)
+        // glass: a light frost underneath, then a strong lens warp + RGB split + smear on top
+        const blurPx = 2 + 6 * Math.max(burst, fade * 0.5)
         el.style.setProperty("--wblur", `${blurPx.toFixed(1)}px`)
-        const sc = fade * 14 + burst * 16
-        dispR.current?.setAttribute("scale", (sc * 1.25).toFixed(1))
-        dispG.current?.setAttribute("scale", sc.toFixed(1))
-        dispB.current?.setAttribute("scale", (sc * 0.75).toFixed(1))
-        turbRim.current?.setAttribute("baseFrequency", `${(0.016 + 0.005 * Math.sin(ms * 0.0021)).toFixed(5)} ${(0.022 + 0.006 * Math.cos(ms * 0.0017)).toFixed(5)}`)
+        const warp = 34 * burst + 22 * fade
+        const split = 2 + 9 * burst + 4 * fade
+        dispG.current?.setAttribute("scale", warp.toFixed(1))
+        offR.current?.setAttribute("dx", (-split).toFixed(1))
+        offR.current?.setAttribute("dy", (-split * 0.35).toFixed(1))
+        offB.current?.setAttribute("dx", split.toFixed(1))
+        offB.current?.setAttribute("dy", (split * 0.35).toFixed(1))
+        smear.current?.setAttribute("stdDeviation", `${(0.6 + 2.4 * burst).toFixed(2)} ${(0.3 + 0.8 * burst).toFixed(2)}`)
+        turbRim.current?.setAttribute("baseFrequency", `${(0.011 + 0.004 * Math.sin(ms * 0.0021)).toFixed(5)} ${(0.016 + 0.005 * Math.cos(ms * 0.0017)).toFixed(5)}`)
         flares.current?.draw({ W, H, dpr, t: ms / 1000, a: fade, seed, s0, front, reach, ox: x, oy: y, burst })
         if (ms < DUR) raf.current = requestAnimationFrame(frame)
         else {
@@ -222,15 +228,18 @@ export const ExportWave = forwardRef<ExportWaveHandle, { dark?: boolean }>(funct
       <svg className="xwave-defs" width="0" height="0" aria-hidden="true">
         <filter id="xwave-rim-refract" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           {/* glass with dispersion: each colour channel is bent a little differently, then recombined */}
-          <feTurbulence ref={turbRim} type="fractalNoise" baseFrequency="0.016 0.022" numOctaves="2" seed="9" result="n" />
-          <feDisplacementMap ref={dispR} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="dr" />
-          <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feDisplacementMap ref={dispG} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="dg" />
-          <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-          <feDisplacementMap ref={dispB} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="db" />
-          <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+          <feTurbulence ref={turbRim} type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="9" result="n" />
+          {/* lens warp: the whole backdrop is pushed around by the noise */}
+          <feDisplacementMap ref={dispG} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="bent" />
+          {/* chromatic split: red one way, blue the other (green stays put), a touch of smear on each */}
+          <feOffset ref={offR} in="bent" dx="0" dy="0" result="ro" />
+          <feColorMatrix in="ro" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feColorMatrix in="bent" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+          <feOffset ref={offB} in="bent" dx="0" dy="0" result="bo" />
+          <feColorMatrix in="bo" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
           <feComposite in="r" in2="g" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
-          <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" />
+          <feComposite in="rg" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="split" />
+          <feGaussianBlur ref={smear} in="split" stdDeviation="0" edgeMode="duplicate" />
 
         </filter>
       </svg>
