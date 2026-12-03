@@ -1666,7 +1666,7 @@ export default function MaterialTool() {
         ref={rootRef}
         style={tv.vars as React.CSSProperties}
       >
-        <ExportWave ref={waveRef} />
+        <ExportWave ref={waveRef} dark={tv.dark} />
         <div className={stageClass}>
           {/* 3D view fills the whole ground */}
           <div className="viewer">
