@@ -7,7 +7,8 @@
 import { useEffect, useMemo, useRef } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import * as THREE from "three"
-import { EffectComposer, RenderPass, EffectPass, BloomEffect, ChromaticAberrationEffect } from "postprocessing"
+import { EffectComposer, RenderPass, EffectPass, BloomEffect } from "postprocessing"
+import { AberrationEffect } from "@/lib/aberration-effect"
 import { N8AOPostPass } from "n8ao"
 import { DitherEffect } from "@/lib/dither-effect"
 
@@ -26,14 +27,22 @@ export interface PostSettings {
   bloomThreshold: number // 0…1 (luminance that starts to glow)
   bloomRadius: number // 0…1
   chroma: boolean
-  chromaAmount: number // 0…1
+  chromaAmount: number // power 0…1
+  chromaMode: "radial" | "linear"
+  chromaSteps: number // samples 3…48
+  chromaSat: number // 0 = plain smear … 1 = full spectrum
+  chromaOpacity: number // 0…1
+  chromaX: number // radial centre 0…1 (screen)
+  chromaY: number
+  chromaAngle: number // linear direction, degrees
+  chromaFalloff: number // clean area around the centre 0…1
   dither: boolean
   ditherPx: number // big-pixel size, screen px 1…12
   ditherAmount: number // Bayer pattern strength 0…1
   ditherLevels: number // colour steps per channel for the Original palette 2…16
   ditherPalette: number // index into DITHER_PALETTES
 }
-export const POST_DEFAULT: PostSettings = { bloom: false, bloomIntensity: 1, bloomThreshold: 0.45, bloomRadius: 0.6, chroma: false, chromaAmount: 0.3, dither: false, ditherPx: 4, ditherAmount: 0.55, ditherLevels: 4, ditherPalette: 0 }
+export const POST_DEFAULT: PostSettings = { bloom: false, bloomIntensity: 1, bloomThreshold: 0.45, bloomRadius: 0.6, chroma: false, chromaAmount: 0.25, chromaMode: "radial", chromaSteps: 16, chromaSat: 1, chromaOpacity: 1, chromaX: 0.5, chromaY: 0.5, chromaAngle: 0, chromaFalloff: 0.3, dither: false, ditherPx: 4, ditherAmount: 0.55, ditherLevels: 4, ditherPalette: 0 }
 
 /** three tone-maps and sRGB-encodes only for the screen or an XR target (whose texture colour space
     is the output space) — make a buffer pose as one */
@@ -80,20 +89,23 @@ function PostChain({ ao: aoS, post }: { ao: AOSettings; post: PostSettings }) {
       composer.addPass(ao)
     }
     let bloom: BloomEffect | null = null
-    let chroma: ChromaticAberrationEffect | null = null
+    let chroma: AberrationEffect | null = null
     const effects = []
     if (post.bloom) {
       bloom = new BloomEffect({ mipmapBlur: true, luminanceSmoothing: 0.2 })
       effects.push(bloom)
     }
-    if (post.chroma) {
-      chroma = new ChromaticAberrationEffect({ radialModulation: true, modulationOffset: 0.25 })
-      effects.push(chroma)
-    }
     let fx: EffectPass | null = null
     if (effects.length) {
       fx = new EffectPass(camera, ...effects)
       composer.addPass(fx)
+    }
+    // aberration gets its own pass after bloom, so the glow is smeared and split too
+    let cfx: EffectPass | null = null
+    if (post.chroma) {
+      chroma = new AberrationEffect()
+      cfx = new EffectPass(camera, chroma)
+      composer.addPass(cfx)
     }
     // own pass, last: it re-samples the frame on a coarse grid (mainUv), which can't share a pass
     // with chromatic aberration's offset sampling
@@ -109,7 +121,7 @@ function PostChain({ ao: aoS, post }: { ao: AOSettings; post: PostSettings }) {
     composer.setSize(size.width, size.height, false)
     asScreen(composer.inputBuffer)
     asScreen(composer.outputBuffer)
-    return { composer, ao, bloom, chroma, fx, dither, dfx }
+    return { composer, ao, bloom, chroma, fx, cfx, dither, dfx }
     // rebuilt (not resized) on size / pixel-ratio / camera change and when a pass is switched
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, scene, camera, size.width, size.height, dpr, aoS.enabled, post.bloom, post.chroma, post.dither])
@@ -141,17 +153,26 @@ function PostChain({ ao: aoS, post }: { ao: AOSettings; post: PostSettings }) {
       ;(chain.bloom as any).mipmapBlurPass.radius = 0.2 + post.bloomRadius * 0.75
     }
     if (chain.chroma) {
-      const a = post.chromaAmount * 0.006
-      chain.chroma.offset.set(a, a * 0.6)
+      chain.chroma.set({
+        power: post.chromaAmount,
+        steps: post.chromaSteps,
+        saturation: post.chromaSat,
+        opacity: post.chromaOpacity,
+        mode: post.chromaMode,
+        x: post.chromaX,
+        y: post.chromaY,
+        angle: post.chromaAngle,
+        falloff: post.chromaFalloff,
+      })
     }
-  }, [chain, post.bloomIntensity, post.bloomThreshold, post.bloomRadius, post.chromaAmount])
+  }, [chain, post.bloomIntensity, post.bloomThreshold, post.bloomRadius, post.chromaAmount, post.chromaSteps, post.chromaSat, post.chromaOpacity, post.chromaMode, post.chromaX, post.chromaY, post.chromaAngle, post.chromaFalloff])
   useEffect(() => {
     chain.dither?.set(Math.round(post.ditherPx * dpr), post.ditherAmount, post.ditherLevels, post.ditherPalette)
   }, [chain, dpr, post.ditherPx, post.ditherAmount, post.ditherLevels, post.ditherPalette])
 
   useEffect(() => {
     chainRender = () => {
-      for (const p of [chain.fx, chain.dfx]) if (p) (p.fullscreenMaterial as any).encodeOutput = false
+      for (const p of [chain.fx, chain.cfx, chain.dfx]) if (p) (p.fullscreenMaterial as any).encodeOutput = false
       chain.composer.render()
     }
     return () => {
@@ -180,7 +201,7 @@ function PostChain({ ao: aoS, post }: { ao: AOSettings; post: PostSettings }) {
       }
     }
     // the buffers already hold display (sRGB) values: no second encode at the end
-    for (const p of [chain.fx, chain.dfx]) if (p) (p.fullscreenMaterial as any).encodeOutput = false
+    for (const p of [chain.fx, chain.cfx, chain.dfx]) if (p) (p.fullscreenMaterial as any).encodeOutput = false
     chain.composer.render(delta)
   }, 1)
   return null

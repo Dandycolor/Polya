@@ -2644,10 +2644,57 @@ export default function MaterialTool() {
                         </>
                       )}
                       <Divider />
-                      <Row label="Chromatic aberration" hint="Colour fringes toward the edges, like a real lens.">
-                        <Toggle value={post.chroma} onChange={(v) => setP({ chroma: v })} label="Chromatic aberration" />
+                      <Row label="Aberration" hint="The frame splits into a rainbow smear — from a centre point or in one direction.">
+                        <Toggle value={post.chroma} onChange={(v) => setP({ chroma: v })} label="Aberration" />
                       </Row>
-                      {post.chroma && <SliderRow label="Amount" value={post.chromaAmount} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaAmount: v })} />}
+                      {post.chroma && (
+                        <>
+                          <KnSegmented
+                            full
+                            value={post.chromaMode}
+                            onChange={(v) => setP({ chromaMode: v as "radial" | "linear" })}
+                            aria-label="Aberration mode"
+                            options={[
+                              { value: "radial", label: "Radial" },
+                              { value: "linear", label: "Linear" },
+                            ]}
+                          />
+                          <SliderRow label="Power" hint="Length of the smear" value={post.chromaAmount} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaAmount: v })} />
+                          <SliderRow label="Steps" hint="More steps — a smoother rainbow" value={post.chromaSteps} min={3} max={48} step={1} onChange={(v) => setP({ chromaSteps: v })} />
+                          <SliderRow label="Saturation" hint="0 = plain blur · 1 = full spectrum" value={post.chromaSat} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaSat: v })} />
+                          <SliderRow label="Opacity" value={post.chromaOpacity} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaOpacity: v })} />
+                          {post.chromaMode === "radial" ? (
+                            <>
+                              <SliderRow label="Falloff" hint="Clean area around the centre" value={post.chromaFalloff} min={0} max={1} step={0.01} onChange={(v) => setP({ chromaFalloff: v })} />
+                              <SectionLabel>Effect position</SectionLabel>
+                              <div
+                                className="ab-pad"
+                                role="slider"
+                                aria-label="Effect position"
+                                aria-valuetext={`${Math.round(post.chromaX * 100)}%, ${Math.round(post.chromaY * 100)}%`}
+                                onPointerDown={(e) => {
+                                  const el = e.currentTarget
+                                  el.setPointerCapture(e.pointerId)
+                                  const move = (ev: { clientX: number; clientY: number }) => {
+                                    const r = el.getBoundingClientRect()
+                                    const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width))
+                                    const y = Math.min(1, Math.max(0, 1 - (ev.clientY - r.top) / r.height))
+                                    setP({ chromaX: Math.round(x * 100) / 100, chromaY: Math.round(y * 100) / 100 })
+                                  }
+                                  move(e)
+                                  el.onpointermove = (ev) => move(ev)
+                                  el.onpointerup = () => { el.onpointermove = null }
+                                }}
+                                onDoubleClick={() => setP({ chromaX: 0.5, chromaY: 0.5 })}
+                              >
+                                <span className="ab-dot" style={{ left: `${post.chromaX * 100}%`, top: `${(1 - post.chromaY) * 100}%` }} />
+                              </div>
+                            </>
+                          ) : (
+                            <SliderRow label="Angle" value={post.chromaAngle} min={-180} max={180} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => setP({ chromaAngle: v })} />
+                          )}
+                        </>
+                      )}
                       <Divider />
                       <Row label="Pixel dither" hint="Pixel-art look: big pixels, an ordered dither pattern and a limited palette.">
                         <Toggle value={post.dither} onChange={(v) => setP({ dither: v })} label="Pixel dither" />

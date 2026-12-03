@@ -486,3 +486,8 @@
 /* ===== pixel dither: palette chips with a colour strip ===== */
 .polya .dpal{display:inline-flex;align-items:center;gap:6px}
 .polya .dpal-strip{display:inline-block;width:22px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+
+/* ===== aberration: effect position pad (aspect of the viewport) ===== */
+.polya .ab-pad{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;background:var(--kn-well, rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--kn-ctl-border, rgba(255,255,255,.08));cursor:crosshair;touch-action:none;margin:4px 0 6px;
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:25% 25%;background-position:center}
+.polya .ab-dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;box-shadow:0 0 0 2px var(--kn-text, #fff), 0 1px 6px rgba(0,0,0,.5);background:radial-gradient(circle, var(--kn-text, #fff) 0 2.5px, transparent 3px);pointer-events:none}
