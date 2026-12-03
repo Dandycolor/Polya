@@ -561,3 +561,9 @@
 .polya .kn-bridge .kk-tile:has(.is-on){background:var(--pz-ctl)!important;box-shadow:none!important}
 .polya .lookbar{width:round(calc(320px * var(--fz,1)),1px)}
 .polya .kn-bridge .kk-tile .kk-swatch.is-on{box-shadow:none!important}
+/* sizes in line with the rest: top-right buttons as tall as the Export pill, the shape button as tall as its pill */
+.polya .topr .kk-ibtn{width:38px;height:38px}
+.polya .topr .kk-ibtn .kk-icon{width:20px;height:20px}
+.polya .geobar .gname{width:var(--control-md);height:var(--control-md)}
+@media (max-width:720px){.polya .topr .kk-ibtn{width:36px;height:36px}}
+.polya .geobar .gname svg,.polya .geobar .gname .kk-icon{width:44%;height:44%}
