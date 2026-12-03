@@ -16,6 +16,7 @@ import { usePanelDrag } from "knop/drag"
 import { Panel, Row, Segmented as KnSegmented, SliderRow, Toggle, Chips, ButtonGroup, Caption as KnCaption, SectionLabel, Divider, KnIcons } from "knop/kn"
 import { KnScope, useSetPolyaGround } from "@/components/knop-theme"
 import { BgSwitch, BG_SWATCHES } from "@/components/bg-switch"
+import { ExportWave, type ExportWaveHandle } from "@/components/export-wave"
 import { useKnWin, BColorField, BField, BRange, BSwitch, BSwitchRow, BSegmented } from "@/components/kn-bridge"
 import { OrbitRig, RotatePanel } from "@/components/orbit-rig"
 import { THEME_DEFAULT, GROUND_DEFAULT, GROUNDS, TUNER_ROWS, FONTS_DISPLAY, FONTS_UI, fmtRow, themeVars, exportCss, exportJson, type KnopikaTheme } from "knop/theme"
@@ -940,6 +941,7 @@ export default function MaterialTool() {
   const [materialTypeTab, setMaterialTypeTab] = useState<"pbr" | "custom" | "gradient" | "matcap" | "layered">(
     selectedPreset === "custom" ? "custom" : "pbr"
   )
+  const waveRef = useRef<ExportWaveHandle>(null)
   const [backgroundColor, setBackgroundColor] = useState(BG_SWATCHES[0].hex) // near-black #171717
   const [showGrid, setShowGrid] = useState(false)
   // Camera & post (post effects: placeholder tab for now)
@@ -1664,6 +1666,7 @@ export default function MaterialTool() {
         ref={rootRef}
         style={tv.vars as React.CSSProperties}
       >
+        <ExportWave ref={waveRef} />
         <div className={stageClass}>
           {/* 3D view fills the whole ground */}
           <div className="viewer">
@@ -1752,7 +1755,17 @@ export default function MaterialTool() {
               <Icon name="speaker" />
             </button>
             <IconButton variant="ground" icon="sliders" label="Theme" on={panel === "theme"} onClick={() => togglePanel("theme")} />
-            <button type="button" className="kk-pill kk-pill--ink" id="export" onClick={handleExportPNG} title="Export PNG with transparent background">
+            <button
+              type="button"
+              className="kk-pill kk-pill--ink"
+              id="export"
+              onClick={(e) => {
+                handleExportPNG()
+                const r = e.currentTarget.getBoundingClientRect()
+                waveRef.current?.play(r.left + r.width / 2, r.top + r.height / 2)
+              }}
+              title="Export PNG with transparent background"
+            >
               <Icon name="download" />
               Export PNG
             </button>
