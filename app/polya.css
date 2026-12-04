@@ -597,12 +597,12 @@
 .polya .rotbar :is(.autoplay,.autosnap).is-on{background:var(--kn-text);color:var(--kn-panel-solid)}
 .polya .autoplay-ring{position:absolute;inset:6px;border-radius:50%;border:1.5px dashed currentColor;opacity:.35;animation:polya-spin 6s linear infinite}
 @keyframes polya-spin{to{transform:rotate(360deg)}}
-/* field-of-view wedge: sunk cone, the fill a lighter rounded wedge piece */
-.polya .fovw{display:grid;margin:2px 0}
-.polya .fovw-track{position:relative;height:96px;cursor:ew-resize;touch-action:none;outline:none;
-  background:var(--pz-ctl,var(--kn-well));border-radius:12px;clip-path:polygon(0 32%,100% 0,100% 100%,0 68%)}
-.polya .fovw-track:focus-visible{outline:2px solid var(--kn-text);outline-offset:2px}
-.polya .fovw-fill{position:absolute;inset:0 auto 0 0;background:var(--pz-fill,var(--kn-slider-fill));border-radius:0 12px 12px 0;transition:width .08s}
-.polya .fovw-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 var(--kn-fs)/1 var(--kn-font);color:var(--kn-text);pointer-events:none}
+/* field-of-view wedge (SVG cone, rounded everywhere) */
+.polya .fovw{position:relative;height:112px;margin:2px 0;cursor:ew-resize;touch-action:none;outline:none;border-radius:14px}
+.polya .fovw svg{display:block;overflow:visible}
+.polya .fovw:focus-visible{box-shadow:0 0 0 2px var(--kn-text)}
+.polya .fovw-cone{fill:var(--pz-ctl,var(--kn-well))}
+.polya .fovw-fill{fill:var(--pz-fill,var(--kn-slider-fill))}
+.polya .fovw-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 calc(var(--kn-fs) + 1px)/1 var(--kn-font);color:var(--kn-dim);pointer-events:none;user-select:none}
 .polya .fovw-mm{color:var(--kn-text);font-weight:700}
 .polya .camx .kn-panel-head{padding-top:18px!important}
