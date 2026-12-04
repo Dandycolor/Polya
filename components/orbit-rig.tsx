@@ -207,8 +207,7 @@ export function RotatePanel({ onClose, win }: { onClose: () => void; win?: any }
             {s.auto && <span className="autoplay-ring" aria-hidden="true" />}
           </button>
           <button type="button" className={`autosnap ${s.snap ? "is-on" : ""}`} aria-pressed={s.snap} title="Turn in 15° steps" onClick={() => rot.set({ snap: !s.snap })}>
-            <b>15°</b>
-            <span>Snap</span>
+            Snap 15°
           </button>
         </div>
         <BField icon="refresh" label="Speed" value={s.speed} min={5} max={120} step={5} format={(v) => `${v}°/s`} onChange={(v) => rot.set({ speed: v })} />

@@ -11,15 +11,11 @@ export function FovWedge({
   min,
   max,
   onChange,
-  lenses,
-  fovOf,
-}: {
+  }: {
   value: number
   min: number
   max: number
   onChange: (v: number) => void
-  lenses: { f: number }[]
-  fovOf: (f: number) => number
 }) {
   const el = useRef<HTMLDivElement>(null)
   // log scale: the tele end gets as much room as the wide end, lens marks spread evenly
@@ -56,27 +52,7 @@ export function FovWedge({
         }}
       >
         <span className="fovw-fill" style={{ width: `${k * 100}%` }} />
-        <span className="fovw-label">
-          Field of view <b>{Math.round(value)}°</b>
-        </span>
-      </div>
-      <div className="fovw-marks">
-        {lenses.map((l) => {
-          const f = fovOf(l.f)
-          const on = Math.abs(f - value) < 0.3
-          return (
-            <button
-              key={l.f}
-              type="button"
-              className={on ? "is-on" : ""}
-              style={{ left: `${pos(f) * 100}%` }}
-              onClick={() => onChange(Math.round(f * 10) / 10)}
-              title={`${l.f}mm`}
-            >
-              {l.f}
-            </button>
-          )
-        })}
+        <span className="fovw-label">Field of view</span>
       </div>
     </div>
   )

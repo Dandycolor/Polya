@@ -2614,7 +2614,7 @@ export default function MaterialTool() {
                       <Divider />
                       <div className="kn-stack" aria-disabled={cam.projection !== "perspective"} style={cam.projection !== "perspective" ? { opacity: 0.45, pointerEvents: "none" } : undefined}>
                         <SectionLabel>Lens</SectionLabel>
-                        <FovWedge value={cam.fov} min={8} max={110} onChange={(v) => setC({ fov: v })} lenses={LENSES} fovOf={lensFov} />
+                        <FovWedge value={cam.fov} min={8} max={110} onChange={(v) => setC({ fov: v })} />
                         <KnCaption>
                           <b className="fovw-mm">{Math.round(12 / Math.tan((cam.fov * Math.PI) / 360))}mm</b>. The camera dollies as you change the lens, so the shape keeps its size — only the perspective changes.
                         </KnCaption>

@@ -75,7 +75,8 @@ export function lookVars(l: PolyaLook, dark: boolean): CSSProperties {
   const win = l.invert ? mix(Math.abs(l.win) * 0.25) : mix(l.win)
   const bar = l.invert ? win : mix(l.bar)
   const ctl = l.invert ? sink(l.ctl * 0.4) : mix(l.ctl)
-  const ctlHi = l.invert ? sink(l.ctl * 0.15) : mix(l.ctl + 8)
+  // inverted: the selected segment / hover rises to the fill tone (lighter than the window)
+  const ctlHi = l.invert ? mix(l.fill * 0.5) : mix(l.ctl + 8)
   const fill = l.invert ? mix(l.fill * 0.5) : mix(l.fill)
   return {
     "--pz-text": `rgba(${t},${dark ? 0.96 : 0.92})`,
