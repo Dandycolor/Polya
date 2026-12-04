@@ -575,3 +575,40 @@
 .polya .tray .kk-ibtn--ground:not(.is-on){color:var(--pz-dim)!important}
 .polya .tray .kk-ibtn--ground:not(.is-on):hover,.polya .tray .tray-shapes button{color:var(--pz-text)!important}
 .polya .tray hr{background:var(--pz-faint)}
+
+/* ===== Rotate & Camera: roomier, a bit more playful (Sava's mockup) ===== */
+.polya .rotbar,.polya .camx{width:round(calc(284px * var(--fz,1)),1px)}
+.polya :is(.rotbar,.camx){--kn-slider-h:52px}
+.polya .rotbar .kn-slider,.polya .camx .kn-slider{min-height:52px}
+.polya .rotbar .views .kk-pill{height:36px}
+.polya .camx .kn-panel-title,.polya .rotbar .phead .kk-eyebrow{font-size:calc(var(--kn-fs) + 5px)!important;font-weight:600;letter-spacing:-.02em}
+.polya .camx .kn-seg{min-height:44px}
+.polya .camx .kn-seg-btn{font-size:calc(var(--kn-fs) + 2px)}
+/* auto-rotate: a big round play button; snap: a squircle tile */
+.polya .rotbar .autorow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.polya .rotbar :is(.autoplay,.autosnap){aspect-ratio:1;border:0;cursor:pointer;display:grid;place-items:center;position:relative;background:var(--pz-ctl,var(--kn-well));color:var(--kn-text);transition:transform .25s var(--spring),background-color .2s,color .2s}
+.polya .rotbar :is(.autoplay,.autosnap):hover{background:var(--pz-ctl-hi,var(--kn-well-hover))}
+.polya .rotbar :is(.autoplay,.autosnap):active{transform:scale(.96)}
+.polya .rotbar .autoplay{border-radius:50%}
+.polya .rotbar .autoplay .kk-icon{width:26px;height:26px}
+.polya .rotbar .autosnap{border-radius:30%;align-content:center;gap:2px}
+.polya .rotbar .autosnap b{font:700 calc(var(--kn-fs) + 9px)/1 var(--kn-font);letter-spacing:-.03em}
+.polya .rotbar .autosnap span{font:500 var(--kn-fs)/1 var(--kn-font);color:var(--kn-dim)}
+.polya .rotbar :is(.autoplay,.autosnap).is-on{background:var(--kn-text);color:var(--kn-panel-solid)}
+.polya .rotbar .autosnap.is-on span{color:color-mix(in srgb,var(--kn-panel-solid) 70%,transparent)}
+.polya .autoplay-ring{position:absolute;inset:-4px;border-radius:50%;border:2px dashed var(--kn-text);opacity:.35;animation:polya-spin 6s linear infinite}
+@keyframes polya-spin{to{transform:rotate(360deg)}}
+/* field-of-view wedge */
+.polya .fovw{display:grid;gap:6px;margin:2px 0 4px}
+.polya .fovw-track{position:relative;height:96px;border-radius:14px;background:var(--pz-ctl,var(--kn-well));cursor:ew-resize;touch-action:none;outline:none;overflow:hidden;
+  clip-path:polygon(0 30%,100% 0,100% 100%,0 70%)}
+.polya .fovw-track:focus-visible{box-shadow:inset 0 0 0 2px var(--kn-text)}
+.polya .fovw-fill{position:absolute;inset:0 auto 0 0;background:var(--pz-fill,var(--kn-slider-fill));border-right:2px solid var(--kn-text);transition:width .08s}
+.polya .fovw-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;font:500 calc(var(--kn-fs) + 2px)/1 var(--kn-font);color:var(--kn-text);pointer-events:none}
+.polya .fovw-label b{font-weight:700;font-variant-numeric:tabular-nums}
+.polya .fovw-marks{position:relative;height:18px}
+.polya .fovw-marks button{position:absolute;transform:translateX(-50%);border:0;background:none;padding:2px 3px;font:600 calc(var(--kn-fs) - 2px)/1 var(--kn-font);color:var(--kn-faint);cursor:pointer;font-variant-numeric:tabular-nums}
+.polya .fovw-marks button:hover{color:var(--kn-dim)}
+.polya .fovw-marks button.is-on{color:var(--kn-text)}
+.polya .fovw-mm{color:var(--kn-text);font-weight:700}
+.polya .camx .kn-panel-head{padding-top:22px!important;padding-bottom:10px!important}

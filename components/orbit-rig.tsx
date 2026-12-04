@@ -202,12 +202,13 @@ export function RotatePanel({ onClose, win }: { onClose: () => void; win?: any }
       </div>
       <div className="kk-card">
         <div className="autorow">
-          <button type="button" className={`kk-pill ${s.auto ? "is-on" : ""}`} aria-pressed={s.auto} onClick={() => rot.set({ auto: !s.auto })}>
+          <button type="button" className={`autoplay ${s.auto ? "is-on" : ""}`} aria-pressed={s.auto} aria-label="Auto-rotate" title="Auto-rotate" onClick={() => rot.set({ auto: !s.auto })}>
             <Icon name={s.auto ? "stop" : "play"} />
-            Auto-rotate
+            {s.auto && <span className="autoplay-ring" aria-hidden="true" />}
           </button>
-          <button type="button" className={`kk-pill ${s.snap ? "is-on" : ""}`} aria-pressed={s.snap} title="15° steps" onClick={() => rot.set({ snap: !s.snap })}>
-            Snap 15°
+          <button type="button" className={`autosnap ${s.snap ? "is-on" : ""}`} aria-pressed={s.snap} title="Turn in 15° steps" onClick={() => rot.set({ snap: !s.snap })}>
+            <b>15°</b>
+            <span>Snap</span>
           </button>
         </div>
         <BField icon="refresh" label="Speed" value={s.speed} min={5} max={120} step={5} format={(v) => `${v}°/s`} onChange={(v) => rot.set({ speed: v })} />

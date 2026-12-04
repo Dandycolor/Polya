@@ -17,6 +17,7 @@ import { Panel, Row, Folder, Segmented as KnSegmented, SliderRow, Toggle, Chips,
 import { KnScope, useSetPolyaGround, PolyaThemeStudio } from "@/components/knop-theme"
 import { LOOK_DEFAULT, loadLook, saveLook, lookVars, type PolyaLook } from "@/lib/polya-look"
 import { BgSwitch, BG_SWATCHES } from "@/components/bg-switch"
+import { FovWedge } from "@/components/fov-wedge"
 import { ExportWave, type ExportWaveHandle } from "@/components/export-wave"
 import { useKnWin, BColorField, BField, BRange, BSwitch, BSwitchRow, BSegmented } from "@/components/kn-bridge"
 import { OrbitRig, RotatePanel } from "@/components/orbit-rig"
@@ -2564,7 +2565,7 @@ export default function MaterialTool() {
 
           {panel === "camera" && (
             /* first panel on the Knop panel kit (kn-*); theme: theme/polya.json, tune it with the dev Theme studio */
-            <div {...knWin(win("camera", "kk-panel tunerbar cambar enter knwin"))} aria-label="Camera and post effects">
+            <div {...knWin(win("camera", "kk-panel tunerbar cambar camx enter knwin"))} aria-label="Camera and post effects">
               <KnScope className="kn-bridge-scope">
                 <Panel
                   headClassName="phead"
@@ -2613,21 +2614,10 @@ export default function MaterialTool() {
                       <Divider />
                       <div className="kn-stack" aria-disabled={cam.projection !== "perspective"} style={cam.projection !== "perspective" ? { opacity: 0.45, pointerEvents: "none" } : undefined}>
                         <SectionLabel>Lens</SectionLabel>
-                        <Chips
-                          value={String(LENSES.find((l) => Math.abs(cam.fov - lensFov(l.f)) < 0.3)?.f ?? "")}
-                          onChange={(v) => setC({ fov: Math.round(lensFov(Number(v)) * 10) / 10 })}
-                          options={LENSES.map((l) => ({ value: String(l.f), label: `${l.f}mm` }))}
-                        />
-                        <SliderRow
-                          label="Field of view"
-                          value={cam.fov}
-                          min={8}
-                          max={110}
-                          step={0.5}
-                          format={(v) => `${Math.round(v)}°`}
-                          onChange={(v) => setC({ fov: v })}
-                        />
-                        <KnCaption>≈ {Math.round(12 / Math.tan((cam.fov * Math.PI) / 360))}mm. The camera dollies as you change the lens, so the shape keeps its size — only the perspective changes.</KnCaption>
+                        <FovWedge value={cam.fov} min={8} max={110} onChange={(v) => setC({ fov: v })} lenses={LENSES} fovOf={lensFov} />
+                        <KnCaption>
+                          <b className="fovw-mm">{Math.round(12 / Math.tan((cam.fov * Math.PI) / 360))}mm</b>. The camera dollies as you change the lens, so the shape keeps its size — only the perspective changes.
+                        </KnCaption>
                       </div>
 
                       <Divider />
